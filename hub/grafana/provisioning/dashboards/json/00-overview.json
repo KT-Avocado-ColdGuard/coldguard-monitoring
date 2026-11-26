@@ -21,6 +21,14 @@
       "icon": "dashboard",
       "includeVars": true,
       "keepTime": true
+    },
+    {
+      "title": "목록형 시안",
+      "type": "link",
+      "url": "/d/cg-overview-list",
+      "icon": "dashboard",
+      "includeVars": true,
+      "keepTime": true
     }
   ],
   "templating": {
