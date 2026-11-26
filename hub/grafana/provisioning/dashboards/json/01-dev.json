@@ -21,6 +21,14 @@
       "icon": "dashboard",
       "includeVars": true,
       "keepTime": true
+    },
+    {
+      "title": "목록형 시안",
+      "type": "link",
+      "url": "/d/cg-dev-list",
+      "icon": "dashboard",
+      "includeVars": true,
+      "keepTime": true
     }
   ],
   "templating": {
