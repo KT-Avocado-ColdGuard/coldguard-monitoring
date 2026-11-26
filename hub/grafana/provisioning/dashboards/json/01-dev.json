@@ -543,10 +543,10 @@
             },
             "lineWidth": 2,
             "fillOpacity": 0,
-            "spanNulls": false
-          },
-          "softMin": -32,
-          "softMax": -18
+            "spanNulls": false,
+            "axisSoftMin": -32,
+            "axisSoftMax": -18
+          }
         },
         "overrides": []
       },
