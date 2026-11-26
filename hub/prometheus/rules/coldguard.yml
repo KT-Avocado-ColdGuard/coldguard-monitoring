@@ -67,6 +67,14 @@ groups:
           title: 비정상 원격 명령 반복
           summary: "최근 5분 동안 원격 제어 명령 {{ $value | printf `%.0f` }}건이 보안 검사에서 차단됐어요."
           action: 직접 보낸 명령이 아니라면 계정 비밀번호를 바꾸고 운영팀에 알려 주세요.
+      # ㉓ 통제 UI 로그인 실패 반복: 비밀번호 대입 시도 (같은 계정 5회 실패 → 5분 잠금은 UI가 함)
+      - alert: ControlUILoginFailures
+        expr: sum(increase(coldguard_ui_logins_total{result=~"fail|locked"}[5m])) > 5
+        labels: {severity: warning}
+        annotations:
+          title: 통제 화면 로그인 실패 반복
+          summary: "최근 5분 동안 통제 화면 로그인이 {{ $value | printf `%.0f` }}번 실패하거나 잠금에 걸렸어요."
+          action: 본인이 아니라면 비밀번호를 바꾸고 보안 담당에게 알려 주세요.
       # ⑦ 시설 보고 끊김: 하루 안에 보고했던 site가 지금 안 옴 (Agent·Tailscale 단절) — 복구될 때까지 계속 울림
       - alert: SiteReportMissing
         expr: count by (site) (max_over_time(up{job="coldguard-app"}[1d])) unless count by (site) (up{job="coldguard-app"})

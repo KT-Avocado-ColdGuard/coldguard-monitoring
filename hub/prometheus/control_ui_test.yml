@@ -1,0 +1,21 @@
+rule_files: [rules/coldguard.yml]
+evaluation_interval: 15s
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'coldguard_ui_logins_total{result="fail", app="control-ui"}'
+        values: '0 0 2 4 6 8'
+      - series: 'coldguard_ui_logins_total{result="locked", app="control-ui"}'
+        values: '0 0 0 0 1 1'
+      - series: 'coldguard_ui_logins_total{result="success", app="control-ui"}'
+        values: '0 5 10 15 20 25'
+    alert_rule_test:
+      - {eval_time: 2m, alertname: ControlUILoginFailures, exp_alerts: []}
+      - eval_time: 5m
+        alertname: ControlUILoginFailures
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              title: 통제 화면 로그인 실패 반복
+              summary: "최근 5분 동안 통제 화면 로그인이 9번 실패하거나 잠금에 걸렸어요."
+              action: 본인이 아니라면 비밀번호를 바꾸고 보안 담당에게 알려 주세요.

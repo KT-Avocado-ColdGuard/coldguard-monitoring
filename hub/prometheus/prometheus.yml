@@ -9,6 +9,10 @@ scrape_configs:
   - job_name: hub
     static_configs:
       - targets: ["localhost:9090", "alertmanager:9093", "loki:3100", "grafana:3000", "node-exporter:9100"]
+  - job_name: control-ui   # KT 통제 UI /metrics (포트 9205는 허브 밖으로 안 열림)
+    static_configs:
+      - targets: ["control-ui:9205"]
+        labels: {app: control-ui}
   - job_name: blackbox-http
     metrics_path: /probe
     params: {module: [http_2xx]}
@@ -19,6 +23,7 @@ scrape_configs:
           - http://loki:3100/ready
           - http://alertmanager:9093/-/ready
           - https://control-api.taile93bf3.ts.net/readyz   # 중앙 통제 API (인증 없음, 200이면 DB까지 정상)
+          - http://control-ui:8081/healthz                  # KT 통제 UI (별도 compose, 같은 네트워크)
     relabel_configs:
       - {source_labels: [__address__], target_label: __param_target}
       - {source_labels: [__param_target], target_label: instance}
