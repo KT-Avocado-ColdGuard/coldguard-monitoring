@@ -280,7 +280,7 @@
     {
       "type": "table",
       "title": "냉동고 목록",
-      "description": "정상 · 예측 경보(곧 위험 온도 도달 예상) · 고온 경보 · 데이터 확인 불가",
+      "description": "site01 냉동고 5대 · 정상 · 예측 경보(곧 위험 온도 도달 예상) · 고온 경보 · 데이터 확인 불가",
       "datasource": {
         "type": "prometheus",
         "uid": "prom"
@@ -304,7 +304,6 @@
           "options": {
             "include": {
               "names": [
-                "site",
                 "device",
                 "Value"
               ]
@@ -399,7 +398,7 @@
       },
       "options": {
         "showHeader": true,
-        "cellHeight": "md",
+        "cellHeight": "sm",
         "footer": {
           "show": false
         }
