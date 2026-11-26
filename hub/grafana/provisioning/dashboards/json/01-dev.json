@@ -505,15 +505,15 @@
     },
     {
       "type": "timeseries",
-      "title": "온도 추이 (점선 −25℃)",
+      "title": "온도 추이 (1분 평균 · 빨간 영역 = 위험, −25℃ 초과)",
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prom"
           },
-          "expr": "coldguard_freezer_temperature_celsius{site=~\"$site\", device=~\"$device\"} and coldguard_freezer_data_available{site=~\"$site\", device=~\"$device\"} == 1",
-          "legendFormat": "{{site}} / {{device}}",
+          "expr": "avg_over_time(coldguard_freezer_temperature_celsius{site=~\"$site\", device=~\"$device\"}[1m]) and coldguard_freezer_data_available{site=~\"$site\", device=~\"$device\"} == 1",
+          "legendFormat": "{{device}}",
           "refId": "A"
         }
       ],
@@ -539,12 +539,14 @@
           },
           "custom": {
             "thresholdsStyle": {
-              "mode": "dashed"
+              "mode": "line+area"
             },
             "lineWidth": 2,
             "fillOpacity": 0,
             "spanNulls": false
-          }
+          },
+          "softMin": -35,
+          "softMax": -20
         },
         "overrides": []
       },
@@ -572,7 +574,8 @@
       "datasource": {
         "type": "prometheus",
         "uid": "prom"
-      }
+      },
+      "description": "센서 값의 잔떨림(±0.4℃)을 1분 평균으로 눌러 추세만 보이게 함. 세로축은 −35~−20℃로 고정(벗어나면 자동 확장). 경보 판정은 원래 값으로 하므로 이 그래프와 무관."
     },
     {
       "type": "state-timeline",
