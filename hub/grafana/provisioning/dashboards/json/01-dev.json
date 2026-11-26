@@ -197,7 +197,7 @@
             "type": "prometheus",
             "uid": "prom"
           },
-          "expr": "coldguard_freezer_temperature_celsius{site=~\"$site\", device=~\"$device\"}",
+          "expr": "max by (site, device) (coldguard_freezer_temperature_celsius{site=~\"$site\", device=~\"$device\"})",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -208,7 +208,7 @@
             "type": "prometheus",
             "uid": "prom"
           },
-          "expr": "coldguard_freezer_alarm{site=~\"$site\", device=~\"$device\"}",
+          "expr": "max by (site, device) (coldguard_freezer_alarm{site=~\"$site\", device=~\"$device\"})",
           "refId": "B",
           "instant": true,
           "range": false,
@@ -219,7 +219,7 @@
             "type": "prometheus",
             "uid": "prom"
           },
-          "expr": "coldguard_freezer_time_to_danger_seconds{site=~\"$site\", device=~\"$device\"}",
+          "expr": "max by (site, device) (coldguard_freezer_time_to_danger_seconds{site=~\"$site\", device=~\"$device\"})",
           "refId": "C",
           "instant": true,
           "range": false,
@@ -230,7 +230,7 @@
             "type": "prometheus",
             "uid": "prom"
           },
-          "expr": "time() - coldguard_freezer_last_measurement_timestamp_seconds{site=~\"$site\", device=~\"$device\"} and coldguard_freezer_last_measurement_timestamp_seconds{site=~\"$site\", device=~\"$device\"} > 0",
+          "expr": "max by (site, device) (time() - coldguard_freezer_last_measurement_timestamp_seconds{site=~\"$site\", device=~\"$device\"} and coldguard_freezer_last_measurement_timestamp_seconds{site=~\"$site\", device=~\"$device\"} > 0)",
           "refId": "D",
           "instant": true,
           "range": false,
