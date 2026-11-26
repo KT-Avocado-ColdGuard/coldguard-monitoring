@@ -1,0 +1,18 @@
+parsers:
+  - name: json
+    format: json
+  # 로그 시각: logged_at(수집기) 우선, 없으면 at(제어기) — UTC Z 형식, 소수초 있음/없음 둘 다
+  - name: ts_frac
+    format: regex
+    regex: '^(?<time>\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d+Z)$'
+    time_key: time
+    time_format: '%Y-%m-%dT%H:%M:%S.%LZ'
+  - name: ts_sec
+    format: regex
+    regex: '^(?<time>\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)$'
+    time_key: time
+    time_format: '%Y-%m-%dT%H:%M:%SZ'
+  # K3s 로그 파일명: <pod>_<namespace>_<container>-<64자 id>.log
+  - name: k8s_path
+    format: regex
+    regex: '(?<pod>[^/_]+)_(?<namespace>[^_]+)_(?<container>.+)-[0-9a-f]{64}\.log$'

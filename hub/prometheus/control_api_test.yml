@@ -1,0 +1,55 @@
+rule_files: [rules/coldguard.yml]
+evaluation_interval: 15s
+tests:
+- interval: 15s
+  input_series:
+  - series: coldguard_api_mqtt_up{app="control-api",site="central",pod="a"}
+    values: 1 0x10
+  - series: coldguard_api_mqtt_up{app="control-api",site="central",pod="b"}
+    values: 1x10
+  - series: coldguard_api_db_up{app="control-api",site="central",pod="a"}
+    values: 1 0 1 0x10
+  # 명령 요청 1.5초 응답만 계속 (+0.25씩: 15초 간격 → 1/분), 상태 확인은 0.01초로 많이
+  - series: coldguard_api_request_duration_seconds_bucket{app="control-api",endpoint="/api/v1/commands",le="1"}
+    values: 0x60
+  - series: coldguard_api_request_duration_seconds_bucket{app="control-api",endpoint="/api/v1/commands",le="2.5"}
+    values: 0+1x60
+  - series: coldguard_api_request_duration_seconds_bucket{app="control-api",endpoint="/api/v1/commands",le="+Inf"}
+    values: 0+1x60
+  - series: coldguard_api_request_duration_seconds_bucket{app="control-api",endpoint="/readyz",le="1"}
+    values: 0+50x60
+  - series: coldguard_api_request_duration_seconds_bucket{app="control-api",endpoint="/readyz",le="2.5"}
+    values: 0+50x60
+  - series: coldguard_api_request_duration_seconds_bucket{app="control-api",endpoint="/readyz",le="+Inf"}
+    values: 0+50x60
+  alert_rule_test:
+  - eval_time: 45s
+    alertname: ControlApiMQTTDown
+  - eval_time: 90s
+    alertname: ControlApiMQTTDown
+    exp_alerts:
+    - exp_labels: {severity: critical, app: control-api, site: central, pod: a}
+      exp_annotations:
+        title: 원격 제어 중단
+        summary: 중앙 통제 서버가 통신망(MQTT)에 연결되지 않아 원격 제어 명령을 보낼 수 없어요. 상태 조회는 계속 돼요.
+        action: 운영팀이 확인 중이에요. 급한 조작은 현장에서 직접 해 주세요.
+  # 15초 반짝 끊김은 무시, 1분 넘게 이어져야 울림
+  - eval_time: 60s
+    alertname: ControlApiDBDown
+  - eval_time: 2m
+    alertname: ControlApiDBDown
+    exp_alerts:
+    - exp_labels: {severity: critical, app: control-api, site: central, pod: a}
+      exp_annotations:
+        title: 중앙 통제 서버 장애
+        summary: 중앙 통제 서버가 데이터베이스에 연결되지 않아 원격 조회와 제어를 모두 할 수 없어요.
+        action: 운영팀이 확인 중이에요. 급한 조작은 현장에서 직접 해 주세요.
+  # 상태 확인을 빼지 않으면 p95 < 1초라 안 울림 → 빼야 울리는지 확인
+  - eval_time: 9m
+    alertname: ControlApiSlow
+    exp_alerts:
+    - exp_labels: {severity: warning}
+      exp_annotations:
+        title: 원격 제어 응답 지연
+        summary: "원격 조회·제어 응답이 느려요 (95%가 2.4초 안에 응답)."
+        action: 명령이 늦게 반영될 수 있어요. 같은 명령을 여러 번 보내지 말고 결과를 기다려 주세요.

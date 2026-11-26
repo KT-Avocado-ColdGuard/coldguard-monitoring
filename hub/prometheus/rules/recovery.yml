@@ -1,0 +1,9 @@
+# 장애·복구 시험용 기록 규칙
+# 끊긴 동안 Agent가 WAL에 쌓아 뒀다가 원래 시각으로 재전송하면 up 그래프는 빈틈없이 메워진다.
+# 그래서 허브가 평가하는 그 시각에 "마지막으로 받은 데이터가 몇 초 전 것인지"를 따로 기록한다 → 관제 공백 = 이 값의 봉우리.
+groups:
+  - name: recovery
+    interval: 15s
+    rules:
+      - record: cg:site_data_age_seconds
+        expr: time() - max by (site) (max_over_time(timestamp(up{site!=""})[1h:15s]))

@@ -1,0 +1,103 @@
+rule_files: [rules/coldguard.yml]
+evaluation_interval: 15s
+tests:
+- interval: 15s
+  input_series:
+  - series: coldguard_central_db_up{app="central-worker",site="central",pod="central-worker-0"}
+    values: 1 0x10
+  # 3번 파드: 막 시작해 메시지를 아직 하나도 처리하지 않음 → 기본값 0이지만 알림 없어야 함
+  - series: coldguard_central_db_up{app="central-worker",site="central",pod="central-worker-3"}
+    values: 0x10
+  - series: coldguard_central_db_up{app="central-worker",site="central",pod="central-worker-1"}
+    values: 1x10
+  # 2번 파드는 부하 감소로 사라짐 (0이 아니라 stale) → 알림 없어야 함
+  - series: coldguard_central_db_up{app="central-worker",site="central",pod="central-worker-2"}
+    values: 1 1 stale
+  - series: coldguard_central_messages_total{app="central-worker",site="central",pod="central-worker-0",result="stored"}
+    values: 5x40
+  - series: coldguard_central_messages_total{app="central-worker",site="central",pod="central-worker-0",result="rejected"}
+    values: 0 0 0 2 2x40
+  - series: coldguard_central_messages_total{app="central-worker",site="central",pod="central-worker-0",result="duplicate"}
+    values: 0+5x40
+  alert_rule_test:
+  - eval_time: 45s
+    alertname: CentralWorkerDBDown
+  - eval_time: 90s
+    alertname: CentralWorkerDBDown
+    exp_alerts:
+    - exp_labels: {severity: critical, app: central-worker, site: central, pod: central-worker-0}
+      exp_annotations:
+        title: 중앙 데이터 저장 지연
+        summary: 중앙 서버가 데이터베이스에 연결되지 않아 측정 기록 저장이 미뤄지고 있어요. 기록은 버려지지 않고 연결이 돌아오면 저장돼요.
+        action: 운영팀이 확인 중이에요. 현장 관제와 알림은 그대로 동작해요.
+  - eval_time: 30s
+    alertname: CentralWorkerRejected
+  - eval_time: 60s
+    alertname: CentralWorkerRejected
+    exp_alerts:
+    - exp_labels: {severity: warning, site: central}
+      exp_annotations:
+        title: 중앙 수신 데이터 이상
+        summary: "최근 5분 동안 중앙 서버가 형식이 맞지 않거나 내용이 엇갈리는 측정 기록 2건을 거부했어요."
+        action: 운영팀에 알려 주세요. 현장 장비 설정이나 위조된 데이터일 수 있어요.
+  # 5분 지나면 해제
+  - eval_time: 7m
+    alertname: CentralWorkerRejected
+- interval: 15s
+  input_series:
+  - series: coldguard_central_mqtt_up{app="central-worker",site="central",pod="central-worker-0"}
+    values: 1 0x10
+  - series: mysql_up{app="mysqld-exporter",site="central"}
+    values: 1x3 0x10
+  # 워커 2개 → 3개로 늘었다가 1번만 남고 → 0개
+  - series: up{app="central-worker",site="central",pod="central-worker-0"}
+    values: 1x10 0x20
+  - series: up{app="central-worker",site="central",pod="central-worker-1"}
+    values: 1x4 stale
+  - series: up{app="central-worker",site="central",pod="central-worker-2"}
+    values: _x2 1x2 stale
+  alert_rule_test:
+  - eval_time: 90s
+    alertname: CentralWorkerMQTTDown
+    exp_alerts:
+    - exp_labels: {severity: critical, app: central-worker, site: central, pod: central-worker-0}
+      exp_annotations:
+        title: 중앙 수신 중단
+        summary: 중앙 서버가 통신망(MQTT)에 연결되지 않아 시설 측정 기록을 받지 못하고 있어요. 기록은 현장에 보관됐다가 연결되면 다시 보내져요.
+        action: 운영팀이 확인 중이에요. 현장 관제와 알림은 그대로 동작해요.
+  - eval_time: 2m
+    alertname: CentralMySQLDown
+    exp_alerts:
+    - exp_labels: {severity: critical, app: mysqld-exporter, site: central}
+      exp_annotations:
+        title: 중앙 데이터베이스 장애
+        summary: 중앙 데이터베이스가 응답하지 않아 기록 저장과 원격 조회·제어가 멈췄어요.
+        action: 운영팀이 확인 중이에요. 급한 조작은 현장에서 직접 해 주세요.
+  # 파드 수가 바뀌어도 1개 이상이면 안 울림
+  - eval_time: 2m
+    alertname: CentralWorkerNone
+  - eval_time: 5m
+    alertname: CentralWorkerNone
+    exp_alerts:
+    - exp_labels: {severity: critical, site: central}
+      exp_annotations:
+        title: 중앙 수집 서버 중지
+        summary: 동작 중인 중앙 수집 서버가 하나도 없어요. 시설 기록이 중앙에 저장되지 않아요.
+        action: 운영팀이 확인 중이에요. 기록은 현장에 보관됐다가 복구되면 다시 보내져요.
+- interval: 15s
+  input_series:
+  - series: broker_connection_site01_bridge_state{site="site01",job="mosquitto"}
+    values: 1x2 0x20
+  - series: broker_store_messages_count{site="site01",job="mosquitto"}
+    values: 100+300x22
+  alert_rule_test:
+  - eval_time: 1m
+    alertname: FacilityBridgeDown
+  - eval_time: 3m
+    alertname: FacilityBridgeDown
+    exp_alerts:
+    - exp_labels: {severity: critical, site: site01, job: mosquitto}
+      exp_annotations:
+        title: 시설-중앙 연결 끊김
+        summary: "시설 기록이 중앙 서버로 올라가지 못하고 시설에 쌓이고 있어요 (현재 대기 3700건). 원격 제어 명령도 시설에 전달되지 않아요."
+        action: 시설 네트워크(Tailscale)와 방화벽을 확인해 주세요. 연결되면 쌓인 기록은 자동으로 다시 보내져요.

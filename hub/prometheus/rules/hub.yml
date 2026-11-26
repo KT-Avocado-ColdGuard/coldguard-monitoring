@@ -1,0 +1,24 @@
+groups:
+  - name: hub
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels: {severity: none}
+        annotations: {summary: "알림 파이프라인 생존 신호 (항상 울림)"}
+      - alert: TargetDown
+        expr: up == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          title: 모니터링 수집 실패
+          summary: "{{ $labels.job }} ({{ $labels.instance }}) 상태 정보를 2분 넘게 가져오지 못하고 있어요."
+          action: 운영팀이 확인할 항목이에요. 해당 장비 상태 표시가 정확하지 않을 수 있어요.
+      # ⑬ 서버 저장 공간: 현장 서버(/) + 허브(컨테이너라 /etc/hostname = 호스트 루트 디스크)
+      - alert: DiskSpaceLow
+        expr: node_filesystem_avail_bytes{mountpoint=~"/|/etc/hostname"} / node_filesystem_size_bytes{mountpoint=~"/|/etc/hostname"} < 0.15
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          title: 서버 저장 공간 부족
+          summary: "서버 디스크 남은 공간이 {{ $value | humanizePercentage }}예요."
+          action: 오래된 기록 보관 기간을 줄이거나 디스크를 늘려 주세요.

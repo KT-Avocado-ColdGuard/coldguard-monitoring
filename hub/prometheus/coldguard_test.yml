@@ -1,0 +1,249 @@
+rule_files:
+- rules/coldguard.yml
+- rules/hub.yml
+evaluation_interval: 15s
+tests:
+- interval: 15s
+  input_series:
+  - series: coldguard_freezer_alarm{site="site01",device="fz03"}
+    values: 0 1 1 2 2 2 2 2
+  - series: coldguard_freezer_time_to_danger_seconds{site="site01",device="fz03"}
+    values: 600 100 100 0 0 0 0 0
+  - series: coldguard_freezer_temperature_celsius{site="site01",device="fz03"}
+    values: -29 -26 -26 -24.5 -24.5 -24.5 -24.5 -24.5
+  - series: coldguard_freezer_alarm{site="site01",device="fz02"}
+    values: 0 3x10
+  - series: coldguard_freezer_data_available{site="site01",device="fz02"}
+    values: 1 0x10
+  - series: coldguard_collector_db_up{site="site01"}
+    values: 1 0x10
+  - series: coldguard_collector_mqtt_up{site="site01"}
+    values: 1x10
+  - series: coldguard_command_blocked_total{site="site01"}
+    values: 0+2x20
+  - series: up{job="coldguard-app",site="site02"}
+    values: 1x40 _x20
+  - series: coldguard_collector_unsent_messages{site="site01"}
+    values: 0 150x40
+  - series: probe_success{instance="http://loki:3100/ready"}
+    values: 1 0x20
+  - series: probe_duration_seconds{instance="http://loki:3100/ready"}
+    values: 0.1x20
+  - series: probe_success{instance="http://grafana:3000/api/health"}
+    values: 1x20
+  - series: probe_duration_seconds{instance="http://grafana:3000/api/health"}
+    values: 0.1 3x20
+  - series: aws_billing_estimated_charges_maximum{currency="USD"}
+    values: 30 42x60
+  - series: coldguard_freezer_door_open{site="site01",device="fz04"}
+    values: 0 1x20
+  - series: coldguard_freezer_door_open{site="site01",device="fz05"}
+    values: 0 1 1 0 1 1x40
+  - series: node_filesystem_avail_bytes{job="hub",instance="node-exporter:9100",mountpoint="/etc/hostname"}
+    values: 50 10x60
+  - series: node_filesystem_size_bytes{job="hub",instance="node-exporter:9100",mountpoint="/etc/hostname"}
+    values: 100x60
+  - series: coldguard_freezer_alarm{site="site01",device="fz04"}
+    values: '0x40'
+  - series: coldguard_freezer_cooling{site="site01",device="fz04"}
+    values: 1x40
+  # 현장 웹 표기 확인: 닫힘(0)·대기(0), 데이터 오래되면 collector가 NaN → 확인 불가
+  - series: coldguard_freezer_door_open{site="site01",device="fz03"}
+    values: 0x10
+  - series: coldguard_freezer_cooling{site="site01",device="fz03"}
+    values: 0x10
+  - series: coldguard_freezer_door_open{site="site01",device="fz02"}
+    values: 0 NaN NaN NaN NaN NaN NaN NaN NaN NaN NaN
+  - series: coldguard_freezer_cooling{site="site01",device="fz02"}
+    values: 1 NaN NaN NaN NaN NaN NaN NaN NaN NaN NaN
+  alert_rule_test:
+  - eval_time: 15s
+    alertname: FreezerPredictedDanger
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        site: site01
+        device: fz03
+      exp_annotations:
+        title: 냉동고 온도 상승 예측
+        summary: 약 100초 뒤 위험 온도(−25℃)에 도달할 것으로 예상돼요.
+        action: 문이 열려 있다면 바로 닫아 주세요. 온도가 회복되기 전에 문을 다시 열어도 이 알림이 울려요.
+        state: 고온 예측 경보
+        door: 닫힘
+        cooling: 대기
+  - eval_time: 90s
+    alertname: FreezerHighTemp
+    exp_alerts:
+    - exp_labels:
+        severity: critical
+        site: site01
+        device: fz03
+      exp_annotations:
+        title: 냉동고 고온 경보
+        summary: 현재 -24.5℃로 위험 기준(−25℃)을 넘었어요.
+        action: 문이 닫혀 있는지, 냉각 장치가 돌아가는지 바로 확인하고 보관 물품 상태를 점검해 주세요.
+        state: 고온 경보
+        door: 닫힘
+        cooling: 대기
+  - eval_time: 150s
+    alertname: FreezerDataUnavailable
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        site: site01
+        device: fz02
+      exp_annotations:
+        title: 냉동고 측정 끊김
+        summary: 1분 넘게 냉동고 온도 측정값이 들어오지 않아요.
+        action: 냉동고 센서의 전원과 통신 연결을 확인해 주세요.
+        state: 데이터 확인 불가
+        door: 확인 불가
+        cooling: 확인 불가
+  - eval_time: 150s
+    alertname: CollectorDBDown
+    exp_alerts:
+    - exp_labels:
+        severity: critical
+        site: site01
+      exp_annotations:
+        title: 현장 데이터 저장 장애
+        summary: 현장 서버가 측정값을 데이터베이스에 저장하지 못하고 있어요.
+        action: 현장 서버 점검이 필요해요. 운영팀에 연락해 주세요.
+  - eval_time: 150s
+    alertname: CollectorMQTTDown
+    exp_alerts: []
+  - eval_time: 5m
+    alertname: CommandBlockedSpike
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        site: site01
+      exp_annotations:
+        title: 비정상 원격 명령 반복
+        summary: 최근 5분 동안 원격 제어 명령 40건이 보안 검사에서 차단됐어요.
+        action: 직접 보낸 명령이 아니라면 계정 비밀번호를 바꾸고 운영팀에 알려 주세요.
+  - eval_time: 9m
+    alertname: SiteReportMissing
+    exp_alerts: []
+  - eval_time: 18m
+    alertname: SiteReportMissing
+    exp_alerts:
+    - exp_labels:
+        severity: critical
+        site: site02
+      exp_annotations:
+        title: 시설 연결 끊김
+        summary: 시설에서 관제 센터로 오는 보고가 2분 넘게 끊겼어요. 이 동안에는 다른 알림도 받을 수 없어요.
+        action: 현장 인터넷과 서버 전원을 확인해 주세요.
+  - eval_time: 60m
+    alertname: SiteReportMissing
+    exp_alerts:
+    - exp_labels:
+        severity: critical
+        site: site02
+      exp_annotations:
+        title: 시설 연결 끊김
+        summary: 시설에서 관제 센터로 오는 보고가 2분 넘게 끊겼어요. 이 동안에는 다른 알림도 받을 수 없어요.
+        action: 현장 인터넷과 서버 전원을 확인해 주세요.
+  - eval_time: 6m
+    alertname: CollectorUnsentBacklog
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        site: site01
+      exp_annotations:
+        title: 전송 대기 데이터 누적
+        summary: 관제 센터로 보내지 못한 기록 150건이 현장에 쌓여 있어요. 연결이 돌아오면 자동으로 다시 보내요.
+        action: 30분 넘게 계속되면 운영팀에 알려 주세요.
+  - eval_time: 3m
+    alertname: ServiceResponseAbnormal
+    exp_alerts:
+    - exp_labels:
+        severity: critical
+        instance: http://loki:3100/ready
+      exp_annotations:
+        title: 관제 서비스 응답 이상
+        summary: 관제 서비스(loki)가 응답하지 않거나 2초 넘게 느려요.
+        action: 운영팀이 확인 중이에요. 관제 화면이 늦게 보일 수 있어요.
+    - exp_labels:
+        severity: critical
+        instance: http://grafana:3000/api/health
+      exp_annotations:
+        title: 관제 서비스 응답 이상
+        summary: 관제 서비스(grafana)가 응답하지 않거나 2초 넘게 느려요.
+        action: 운영팀이 확인 중이에요. 관제 화면이 늦게 보일 수 있어요.
+  - eval_time: 1m
+    alertname: CostBudget80
+    exp_alerts: []
+  - eval_time: 12m
+    alertname: CostBudget80
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+      exp_annotations:
+        title: 클라우드 비용 80% 도달
+        summary: 이번 달 클라우드 예상 요금이 예산의 84%에 도달했어요.
+        action: 불필요한 리소스를 정리하거나 예산을 조정해 주세요.
+  - eval_time: 2m
+    alertname: FreezerDoorOpenLong
+    exp_alerts: []
+  - eval_time: 4m
+    alertname: FreezerDoorOpenLong
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        site: site01
+        device: fz04
+      exp_annotations:
+        title: 냉동고 문 열림 지속
+        summary: 냉동고 문이 3분 넘게 열려 있어요.
+        action: 작업이 끝났다면 문을 닫아 주세요.
+        state: 정상
+        door: 열림
+        cooling: 가동
+    - exp_annotations:
+        action: 작업이 끝났다면 문을 닫아 주세요.
+        summary: 냉동고 문이 3분 넘게 열려 있어요.
+        title: 냉동고 문 열림 지속
+        state: 데이터 확인 불가
+        door: 열림
+        cooling: 확인 불가
+      exp_labels:
+        device: fz05
+        severity: warning
+        site: site01
+  - eval_time: 30s
+    alertname: FreezerDoorReopened
+    exp_alerts: []
+  - eval_time: 75s
+    alertname: FreezerDoorReopened
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        site: site01
+        device: fz05
+      exp_annotations:
+        title: 냉동고 문 반복 개폐
+        summary: 10분 안에 문이 다시 열렸어요. 온도가 회복되기 전에 열면 위험 온도에 빨리 도달해요.
+        action: 꼭 필요한 경우가 아니면 온도가 회복될 때까지 문을 닫아 두세요.
+        state: 데이터 확인 불가
+        door: 열림
+        cooling: 확인 불가
+  - eval_time: 12m
+    alertname: FreezerDoorReopened
+    exp_alerts: []
+  - eval_time: 5m
+    alertname: DiskSpaceLow
+    exp_alerts: []
+  - eval_time: 12m
+    alertname: DiskSpaceLow
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        job: hub
+        instance: node-exporter:9100
+        mountpoint: /etc/hostname
+      exp_annotations:
+        title: 서버 저장 공간 부족
+        summary: 서버 디스크 남은 공간이 10%예요.
+        action: 오래된 기록 보관 기간을 줄이거나 디스크를 늘려 주세요.

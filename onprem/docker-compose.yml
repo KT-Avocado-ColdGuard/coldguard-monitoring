@@ -1,0 +1,36 @@
+name: coldguard-onprem
+x-log: &log
+  driver: fluentd
+  options: {fluentd-address: "localhost:24224", fluentd-async: "true"}
+services:
+  # 가짜 앱 (실제 수집기/제어기가 오면 이 둘은 삭제)
+  collector:
+    image: python:3.12-slim
+    command: [python, -u, /app/fake_app.py]
+    environment: {ROLE: collector, SITE: site01, DEVICES: "fz01,fz02,fz03"}
+    volumes: [./fake-app:/app:ro]
+    logging: {<<: *log, options: {fluentd-address: "localhost:24224", fluentd-async: "true", tag: data-collector}}
+    restart: unless-stopped
+  controller:
+    image: python:3.12-slim
+    command: [python, -u, /app/fake_app.py]
+    environment: {ROLE: controller, SITE: site01}
+    volumes: [./fake-app:/app:ro]
+    logging: {<<: *log, options: {fluentd-address: "localhost:24224", fluentd-async: "true", tag: controller-svc}}
+    restart: unless-stopped
+  agent:
+    image: prom/prometheus:v3.13.5
+    command: [--agent, --config.file=/etc/agent/agent.yml, --storage.agent.path=/prometheus]
+    volumes: [./agent:/etc/agent:ro, agent-wal:/prometheus]
+    restart: unless-stopped
+  fluent-bit:
+    image: fluent/fluent-bit:5.2.0
+    command: [-c, /fluent-bit/etc/fluent-bit.yaml]
+    volumes: [./fluent-bit:/fluent-bit/etc:ro, fb-buffer:/buffer]
+    ports: ["127.0.0.1:24224:24224"]
+    restart: unless-stopped
+volumes: {agent-wal: {}, fb-buffer: {}}
+networks:
+  default:
+    name: coldguard-hub_default
+    external: true

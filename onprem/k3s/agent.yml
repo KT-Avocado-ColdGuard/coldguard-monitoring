@@ -1,0 +1,20 @@
+# 시설 K3s용 Prometheus Agent (site02 노드는 site01 → site02, node_exporter IP만 바꿈)
+global:
+  scrape_interval: 15s
+  external_labels: {site: site01, env: demo}   # 모든 지표에 붙음 (앱이 보낸 site가 있으면 그게 우선)
+scrape_configs:
+  - job_name: coldguard-app
+    honor_labels: true                         # 앱이 보낸 site/device/result 유지
+    static_configs:
+      - targets: ["collector-metrics.coldguard:9201", "controller-metrics.coldguard:9202"]
+  - job_name: node
+    static_configs:
+      - targets: ["192.168.188.100:9100"]      # DaemonSet + hostNetwork (Service 없음)
+  - job_name: mysqld
+    static_configs:
+      - targets: ["mysqld-exporter.monitoring:9104"]
+  - job_name: mosquitto
+    static_configs:
+      - targets: ["mosquitto-exporter.monitoring:9234"]
+remote_write:
+  - url: http://coldguard-kt-hub:9090/api/v1/write

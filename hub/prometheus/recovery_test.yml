@@ -1,0 +1,10 @@
+rule_files: [rules/recovery.yml]
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    input_series:
+      - {series: 'up{site="site01",job="node"}', values: '1x8 _x8 1x8'}   # 2분 받다가 2분 끊김 → 복구
+    promql_expr_test:
+      - {expr: 'cg:site_data_age_seconds', eval_time: 1m, exp_samples: [{labels: 'cg:site_data_age_seconds{site="site01"}', value: 0}]}
+      - {expr: 'cg:site_data_age_seconds', eval_time: 4m, exp_samples: [{labels: 'cg:site_data_age_seconds{site="site01"}', value: 120}]}
+      - {expr: 'cg:site_data_age_seconds', eval_time: 5m, exp_samples: [{labels: 'cg:site_data_age_seconds{site="site01"}', value: 0}]}

@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: coldguard-app
+    honor_labels: true                     # 앱이 보낸 site/device/result 유지
+    static_configs:
+      - targets: ["collector:9201", "controller:9202"]   # 실제 주소·Service 포트는 온프렘 확인 후 교체
+        labels: {site: site01, env: demo}  # site 없는 지표(db_up 등)에만 채워짐
+remote_write:
+  - url: http://prometheus:9090/api/v1/write   # KT: http://<KT 관제 VM 주소>:9090/api/v1/write
