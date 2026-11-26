@@ -453,8 +453,8 @@
             "fillOpacity": 0,
             "spanNulls": false
           },
-          "softMin": -35,
-          "softMax": -20
+          "softMin": -32,
+          "softMax": -18
         },
         "overrides": []
       },
@@ -483,7 +483,7 @@
         "type": "prometheus",
         "uid": "prom"
       },
-      "description": "센서 값의 잔떨림(±0.4℃)을 1분 평균으로 눌러 추세만 보이게 함. 세로축은 −35~−20℃로 고정(벗어나면 자동 확장). 경보 판정은 원래 값으로 하므로 이 그래프와 무관."
+      "description": "센서 값의 잔떨림(±0.4℃)을 1분 평균으로 눌러 추세만 보이게 함. 세로축은 −32~−18℃로 고정(벗어나면 자동 확장). 경보 판정은 원래 값으로 하므로 이 그래프와 무관."
     },
     {
       "type": "state-timeline",
