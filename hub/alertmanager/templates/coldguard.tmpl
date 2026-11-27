@@ -11,8 +11,8 @@
 
 {{ define "cg.discord" }}{{ range .Alerts }}📍 {{ template "cg.where" . }}
 **State : {{ template "cg.state" . }}**
-{{ if eq .Status "resolved" }}{{ or .Annotations.resolved "정상으로 돌아왔어요." }}{{ with .Annotations.summary }}
-발생 당시 : {{ . }}{{ end }}{{ else }}{{ .Annotations.summary }}{{ end }}
+{{ if eq .Status "resolved" }}{{ or .Annotations.resolved "정상으로 돌아왔어요." }}
+발생 알람 : {{ or .Annotations.title .Labels.alertname }}{{ else }}{{ .Annotations.summary }}{{ end }}
 {{ with .Labels.device }}장비 : {{ . }}
 {{ end }}{{ if eq .Status "firing" }}{{ with .Annotations.door }}문 : {{ . }}
 {{ end }}{{ with .Annotations.cooling }}냉각 : {{ . }}
@@ -28,7 +28,7 @@
 <div style="font-size:13px;color:#57606a;margin-bottom:4px">📍 {{ template "cg.where" . }}</div>
 <div style="font-size:20px;font-weight:700;margin-bottom:6px">State : {{ template "cg.state" . }}</div>
 <div style="font-size:15px;font-weight:600;line-height:1.6;margin-bottom:10px">{{ if eq .Status "resolved" }}{{ or .Annotations.resolved "정상으로 돌아왔어요." }}{{ else }}{{ .Annotations.summary }}{{ end }}</div>
-{{ if eq .Status "resolved" }}{{ with .Annotations.summary }}<div style="font-size:13px;color:#57606a;margin-bottom:10px">발생 당시 : {{ . }}</div>{{ end }}{{ end }}
+{{ if eq .Status "resolved" }}<div style="font-size:13px;color:#57606a;margin-bottom:10px">발생 알람 : {{ or .Annotations.title .Labels.alertname }}</div>{{ end }}
 <div style="font-size:15px;line-height:1.8">{{ with .Labels.device }}장비 : {{ . }}<br>{{ end }}{{ if eq .Status "firing" }}{{ with .Annotations.door }}문 : {{ . }}<br>{{ end }}{{ with .Annotations.cooling }}냉각 : {{ . }}<br>{{ end }}{{ end }}</div>
 <div style="font-size:13px;color:#57606a">🕒 {{ template "cg.when" . }}</div>
 {{ if eq .Status "firing" }}{{ with .Annotations.action }}<div style="margin-top:12px;padding:10px 12px;background:#fff8c5;border-radius:8px;font-size:14px">👉 {{ . }}</div>{{ end }}{{ end }}
