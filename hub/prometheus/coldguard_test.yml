@@ -252,7 +252,7 @@ tests:
         device: fz05
       exp_annotations:
         title: 냉동고 문 반복 개폐
-        resolved: "문 반복 개폐가 멈췄어요."
+        resolved: "다시 열었던 문이 닫혔어요."
         summary: 10분 안에 문이 다시 열렸어요. 온도가 회복되기 전에 열면 위험 온도에 빨리 도달해요.
         action: 꼭 필요한 경우가 아니면 온도가 회복될 때까지 문을 닫아 두세요.
         state: 데이터 확인 불가
@@ -260,7 +260,19 @@ tests:
         cooling: 확인 불가
   - eval_time: 12m
     alertname: FreezerDoorReopened
-    exp_alerts: []
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        site: site01
+        device: fz05
+      exp_annotations:
+        title: 냉동고 문 반복 개폐
+        resolved: "다시 열었던 문이 닫혔어요."
+        summary: 10분 안에 문이 다시 열렸어요. 온도가 회복되기 전에 열면 위험 온도에 빨리 도달해요.
+        action: 꼭 필요한 경우가 아니면 온도가 회복될 때까지 문을 닫아 두세요.
+        state: 데이터 확인 불가
+        door: 열림
+        cooling: 확인 불가
   - eval_time: 5m
     alertname: DiskSpaceLow
     exp_alerts: []
@@ -314,4 +326,37 @@ tests:
         cooling: 확인 불가
   - eval_time: 100s
     alertname: FreezerPredictedDanger
+    exp_alerts: []
+- interval: 1m
+  # 문 반복 개폐: 다시 연 문이 닫힐 때까지 유지, 닫히면 해결
+  input_series:
+  - series: coldguard_freezer_door_open{site="site01",device="fz07"}
+    values: 0 1 0 1x12 0 0
+  alert_rule_test:
+  - eval_time: 3m
+    alertname: FreezerDoorReopened
+    exp_alerts:
+    - exp_labels: {severity: warning, site: site01, device: fz07}
+      exp_annotations:
+        title: 냉동고 문 반복 개폐
+        resolved: "다시 열었던 문이 닫혔어요."
+        summary: 10분 안에 문이 다시 열렸어요. 온도가 회복되기 전에 열면 위험 온도에 빨리 도달해요.
+        action: 꼭 필요한 경우가 아니면 온도가 회복될 때까지 문을 닫아 두세요.
+        state: 데이터 확인 불가
+        door: 열림
+        cooling: 확인 불가
+  - eval_time: 14m
+    alertname: FreezerDoorReopened
+    exp_alerts:
+    - exp_labels: {severity: warning, site: site01, device: fz07}
+      exp_annotations:
+        title: 냉동고 문 반복 개폐
+        resolved: "다시 열었던 문이 닫혔어요."
+        summary: 10분 안에 문이 다시 열렸어요. 온도가 회복되기 전에 열면 위험 온도에 빨리 도달해요.
+        action: 꼭 필요한 경우가 아니면 온도가 회복될 때까지 문을 닫아 두세요.
+        state: 데이터 확인 불가
+        door: 열림
+        cooling: 확인 불가
+  - eval_time: 16m
+    alertname: FreezerDoorReopened
     exp_alerts: []

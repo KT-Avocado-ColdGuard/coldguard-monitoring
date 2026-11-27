@@ -141,7 +141,8 @@ groups:
           action: 작업이 끝났다면 문을 닫아 주세요.
       # ⑫ 문 다시 열림: 10분 안에 열림→닫힘→열림 (15초 수집이라 그보다 짧은 개폐는 놓칠 수 있음)
       - alert: FreezerDoorReopened
-        expr: coldguard_freezer_door_open == 1 and changes(coldguard_freezer_door_open[10m]) >= 2
+        # 한 번 울리면 문이 닫힐 때까지 유지 — 앞선 개폐 기록이 10분 창을 벗어나도 해결로 바뀌지 않게 (11/27)
+        expr: coldguard_freezer_door_open == 1 and on (site, device) (changes(coldguard_freezer_door_open[10m]) >= 2 or ALERTS{alertname="FreezerDoorReopened", alertstate="firing"})
         labels: {severity: warning}
         annotations:
           # 고객 알림 상세: 현장 화면 카드와 같은 항목 (State·문·냉각) — 문·냉각 지표는 collector 추가 요청 중
@@ -149,7 +150,7 @@ groups:
           door: "{{ with printf `coldguard_freezer_door_open{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ $v := . | first | value }}{{ if eq $v 1.0 }}열림{{ else if eq $v 0.0 }}닫힘{{ else }}확인 불가{{ end }}{{ else }}확인 불가{{ end }}"
           cooling: "{{ with printf `coldguard_freezer_cooling{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ $v := . | first | value }}{{ if eq $v 1.0 }}가동{{ else if eq $v 0.0 }}대기{{ else }}확인 불가{{ end }}{{ else }}확인 불가{{ end }}"
           title: 냉동고 문 반복 개폐
-          resolved: "문 반복 개폐가 멈췄어요."
+          resolved: "다시 열었던 문이 닫혔어요."
           summary: 10분 안에 문이 다시 열렸어요. 온도가 회복되기 전에 열면 위험 온도에 빨리 도달해요.
           action: 꼭 필요한 경우가 아니면 온도가 회복될 때까지 문을 닫아 두세요.
       # ⑭~⑯ 중앙 통제 API (app="control-api", 파드 2개) — 기준은 통제 API 담당 제안(11/26)
