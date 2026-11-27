@@ -10,6 +10,9 @@ route:
   routes:
     - matchers: [alertname="Watchdog"]
       receiver: "null"
+    - matchers: [alertname="FreezerHighTemp"]   # 고온은 묶음 대기 없이 즉시 발송 (11/27)
+      receiver: discord-email
+      group_wait: 0s
     - matchers: [severity="critical"]
       receiver: discord-email
 inhibit_rules:

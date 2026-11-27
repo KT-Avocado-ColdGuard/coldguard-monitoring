@@ -72,6 +72,21 @@ tests:
         state: 고온 예측 경보
         door: 닫힘
         cooling: 대기
+  - eval_time: 45s
+    alertname: FreezerHighTemp
+    exp_alerts:
+    - exp_labels:
+        severity: critical
+        site: site01
+        device: fz03
+      exp_annotations:
+        title: 냉동고 고온 경보
+        resolved: "온도가 −25℃ 아래로 돌아왔어요."
+        summary: 현재 -24.5℃로 위험 기준(−25℃)을 넘었어요.
+        action: 문이 닫혀 있는지, 냉각 장치가 돌아가는지 바로 확인하고 보관 물품 상태를 점검해 주세요.
+        state: 고온 경보
+        door: 닫힘
+        cooling: 대기
   - eval_time: 90s
     alertname: FreezerHighTemp
     exp_alerts:

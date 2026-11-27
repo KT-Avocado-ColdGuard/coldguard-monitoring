@@ -19,8 +19,7 @@ groups:
           action: 문이 열려 있다면 바로 닫아 주세요. 온도가 회복되기 전에 문을 다시 열어도 이 알림이 울려요.
       # ② 고온: 이미 -25℃ 초과
       - alert: FreezerHighTemp
-        expr: coldguard_freezer_alarm == 2
-        for: 30s
+        expr: coldguard_freezer_alarm == 2   # −25℃ 초과 즉시 (11/27: for 30s 제거)
         labels: {severity: critical}
         annotations:
           # 고객 알림 상세: 현장 화면 카드와 같은 항목 (State·문·냉각) — 문·냉각 지표는 collector 추가 요청 중
