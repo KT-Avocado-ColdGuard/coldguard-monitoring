@@ -29,6 +29,14 @@
       "icon": "dashboard",
       "includeVars": true,
       "keepTime": true
+    },
+    {
+      "title": "현장 통제",
+      "type": "link",
+      "url": "https://coldguard-kt-hub.taile93bf3.ts.net:8080/",
+      "icon": "external link",
+      "targetBlank": true,
+      "tooltip": "통제 UI (별도 로그인, 설정 온도 변경 명령)"
     }
   ],
   "templating": {
@@ -2344,6 +2352,164 @@
             "y": 60,
             "w": 20,
             "h": 6
+          }
+        },
+        {
+          "id": 97,
+          "type": "timeseries",
+          "title": "통제 화면 로그인 (5분당, 결과별)",
+          "description": "success 성공 · fail 비밀번호 틀림 · locked 5회 실패로 5분 잠금. 5분에 6번 넘게 실패하면 '통제 화면 로그인 실패 반복' 알림",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "sum by (result) (increase(coldguard_ui_logins_total[5m]))",
+              "refId": "A",
+              "legendFormat": "{{result}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "decimals": 0,
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 70
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "success"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "green"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "fail"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "orange"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "locked"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "red"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 66,
+            "w": 12,
+            "h": 7
+          }
+        },
+        {
+          "id": 98,
+          "type": "timeseries",
+          "title": "통제 화면 명령 (5분당, 결과별)",
+          "description": "sent 통제 API로 보냄 · 그 외는 보내기 전 거부(형식·횟수 제한·연결 끊김 등). 현장 판정 결과는 '명령 결정 기록'",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "sum by (result) (increase(coldguard_ui_commands_total[5m]))",
+              "refId": "A",
+              "legendFormat": "{{result}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "decimals": 0,
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 70
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "sent"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "green"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 66,
+            "w": 12,
+            "h": 7
           }
         }
       ]

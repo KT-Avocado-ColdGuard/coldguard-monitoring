@@ -29,6 +29,14 @@
       "icon": "dashboard",
       "includeVars": true,
       "keepTime": true
+    },
+    {
+      "title": "현장 통제",
+      "type": "link",
+      "url": "https://coldguard-kt-hub.taile93bf3.ts.net:8080/",
+      "icon": "external link",
+      "targetBlank": true,
+      "tooltip": "통제 UI (별도 로그인, 설정 온도 변경 명령)"
     }
   ],
   "templating": {
