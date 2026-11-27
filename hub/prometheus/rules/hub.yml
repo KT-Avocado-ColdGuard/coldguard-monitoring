@@ -11,7 +11,7 @@ groups:
         labels: {severity: critical}
         annotations:
           title: 모니터링 수집 실패
-          resolved: "모니터링 수집 대상({{ $labels.job }})에서 다시 상태 정보를 가져오고 있어요."
+          resolved: "{{ $labels.job }} 수집이 다시 돼요."
           summary: "{{ $labels.job }} ({{ $labels.instance }}) 상태 정보를 2분 넘게 가져오지 못하고 있어요."
           action: 운영팀이 확인할 항목이에요. 해당 장비 상태 표시가 정확하지 않을 수 있어요.
       # ⑬ 서버 저장 공간: 현장 서버(/) + 허브(컨테이너라 /etc/hostname = 호스트 루트 디스크)
@@ -21,6 +21,6 @@ groups:
         labels: {severity: warning}
         annotations:
           title: 서버 저장 공간 부족
-          resolved: "관제 서버 저장 공간이 다시 여유 있어요(15% 이상)."
+          resolved: "저장 공간이 다시 여유 있어요."
           summary: "서버 디스크 남은 공간이 {{ $value | humanizePercentage }}예요."
           action: 오래된 기록 보관 기간을 줄이거나 디스크를 늘려 주세요.

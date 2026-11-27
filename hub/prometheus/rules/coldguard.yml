@@ -13,7 +13,7 @@ groups:
           door: "{{ with printf `coldguard_freezer_door_open{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ $v := . | first | value }}{{ if eq $v 1.0 }}열림{{ else if eq $v 0.0 }}닫힘{{ else }}확인 불가{{ end }}{{ else }}확인 불가{{ end }}"
           cooling: "{{ with printf `coldguard_freezer_cooling{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ $v := . | first | value }}{{ if eq $v 1.0 }}가동{{ else if eq $v 0.0 }}대기{{ else }}확인 불가{{ end }}{{ else }}확인 불가{{ end }}"
           title: 냉동고 온도 상승 예측
-          resolved: "온도 상승 예측 상태가 끝났어요. 고온 경보로 넘어간 경우에는 고온 경보 알림이 따로 와요."
+          resolved: "온도 상승 예측이 끝났어요."
           summary: "약 {{ with printf `coldguard_freezer_time_to_danger_seconds{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ . | first | value | printf `%.0f` }}{{ end }}초 뒤 위험 온도(−25℃)에 도달할 것으로 예상돼요."
           action: 문이 열려 있다면 바로 닫아 주세요. 온도가 회복되기 전에 문을 다시 열어도 이 알림이 울려요.
       # ② 고온: 이미 -25℃ 초과
@@ -27,7 +27,7 @@ groups:
           door: "{{ with printf `coldguard_freezer_door_open{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ $v := . | first | value }}{{ if eq $v 1.0 }}열림{{ else if eq $v 0.0 }}닫힘{{ else }}확인 불가{{ end }}{{ else }}확인 불가{{ end }}"
           cooling: "{{ with printf `coldguard_freezer_cooling{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ $v := . | first | value }}{{ if eq $v 1.0 }}가동{{ else if eq $v 0.0 }}대기{{ else }}확인 불가{{ end }}{{ else }}확인 불가{{ end }}"
           title: 냉동고 고온 경보
-          resolved: "냉동고 온도가 위험 기준(−25℃) 아래로 돌아왔어요. 보관 물품 상태를 한 번 더 확인해 주세요."
+          resolved: "온도가 −25℃ 아래로 돌아왔어요."
           summary: "현재 {{ with printf `coldguard_freezer_temperature_celsius{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ . | first | value | printf `%.1f` }}{{ end }}℃로 위험 기준(−25℃)을 넘었어요."
           action: 문이 닫혀 있는지, 냉각 장치가 돌아가는지 바로 확인하고 보관 물품 상태를 점검해 주세요.
       # ③ 냉동고 데이터 끊김
@@ -41,7 +41,7 @@ groups:
           door: "{{ with printf `coldguard_freezer_door_open{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ $v := . | first | value }}{{ if eq $v 1.0 }}열림{{ else if eq $v 0.0 }}닫힘{{ else }}확인 불가{{ end }}{{ else }}확인 불가{{ end }}"
           cooling: "{{ with printf `coldguard_freezer_cooling{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ $v := . | first | value }}{{ if eq $v 1.0 }}가동{{ else if eq $v 0.0 }}대기{{ else }}확인 불가{{ end }}{{ else }}확인 불가{{ end }}"
           title: 냉동고 측정 끊김
-          resolved: "냉동고 온도 측정값이 다시 들어오고 있어요."
+          resolved: "측정값이 다시 들어와요."
           summary: 1분 넘게 냉동고 온도 측정값이 들어오지 않아요.
           action: 냉동고 센서의 전원과 통신 연결을 확인해 주세요.
       # ④ 현장 DB
@@ -51,7 +51,7 @@ groups:
         labels: {severity: critical}
         annotations:
           title: 현장 데이터 저장 장애
-          resolved: "현장 서버가 측정값을 다시 데이터베이스에 저장하고 있어요."
+          resolved: "현장 저장이 다시 돼요."
           summary: 현장 서버가 측정값을 데이터베이스에 저장하지 못하고 있어요.
           action: 현장 서버 점검이 필요해요. 운영팀에 연락해 주세요.
       # ⑤ 현장 MQTT
@@ -61,7 +61,7 @@ groups:
         labels: {severity: critical}
         annotations:
           title: 현장 통신 장애
-          resolved: "현장 서버가 냉동고 통신망(MQTT)에 다시 연결됐어요."
+          resolved: "현장 통신이 다시 연결됐어요."
           summary: 현장 서버가 냉동고 통신망(MQTT)에 연결되지 않아 측정값을 받지 못하고 있어요.
           action: 현장 네트워크와 통신 장비 전원을 확인하고, 계속되면 운영팀에 연락해 주세요.
       # ⑥ S2 반복 조작: 5분간 차단 명령 급증  ponytail: 고정 임계 5건, 보안(권호님)과 기준 확정 후 조정
@@ -70,7 +70,7 @@ groups:
         labels: {severity: warning}
         annotations:
           title: 비정상 원격 명령 반복
-          resolved: "최근 5분 동안 차단된 원격 명령이 기준 아래로 줄었어요."
+          resolved: "차단 명령이 줄었어요."
           summary: "최근 5분 동안 원격 제어 명령 {{ $value | printf `%.0f` }}건이 보안 검사에서 차단됐어요."
           action: 직접 보낸 명령이 아니라면 계정 비밀번호를 바꾸고 운영팀에 알려 주세요.
       # ㉓ 통제 UI 로그인 실패 반복: 비밀번호 대입 시도 (같은 계정 5회 실패 → 5분 잠금은 UI가 함)
@@ -79,7 +79,7 @@ groups:
         labels: {severity: warning}
         annotations:
           title: 통제 화면 로그인 실패 반복
-          resolved: "최근 5분 동안 통제 화면 로그인 실패가 기준 아래로 줄었어요."
+          resolved: "로그인 실패가 줄었어요."
           summary: "최근 5분 동안 통제 화면 로그인이 {{ $value | printf `%.0f` }}번 실패하거나 잠금에 걸렸어요."
           action: 본인이 아니라면 비밀번호를 바꾸고 보안 담당에게 알려 주세요.
       # ⑦ 시설 보고 끊김: 하루 안에 보고했던 site가 지금 안 옴 (Agent·Tailscale 단절) — 복구될 때까지 계속 울림
@@ -89,7 +89,7 @@ groups:
         labels: {severity: critical}
         annotations:
           title: 시설 연결 끊김
-          resolved: "시설에서 관제 센터로 오는 보고가 다시 들어오고 있어요."
+          resolved: "시설 보고가 다시 들어와요."
           summary: 시설에서 관제 센터로 오는 보고가 2분 넘게 끊겼어요. 이 동안에는 다른 알림도 받을 수 없어요.
           action: 현장 인터넷과 서버 전원을 확인해 주세요.
       # ⑧ (그림) 미전송 적재: 현장에서 허브/중앙으로 못 보내고 쌓인 건수
@@ -101,7 +101,7 @@ groups:
         labels: {severity: warning}
         annotations:
           title: 전송 대기 데이터 누적
-          resolved: "현장에 쌓여 있던 전송 대기 기록이 100건 아래로 줄었어요."
+          resolved: "전송 대기 기록이 줄었어요."
           summary: "관제 센터로 보내지 못한 기록 {{ $value | printf `%.0f` }}건이 현장에 쌓여 있어요. 연결이 돌아오면 자동으로 다시 보내요."
           action: 30분 넘게 계속되면 운영팀에 알려 주세요.
       # ⑨ (그림) 서비스 응답 이상: blackbox 점검 실패 또는 2초 넘게 느림
@@ -111,7 +111,7 @@ groups:
         labels: {severity: critical}
         annotations:
           title: 관제 서비스 응답 이상
-          resolved: "관제 서비스({{ reReplaceAll `^https?://([^:/]+).*` `$1` $labels.instance }})가 다시 정상으로 응답하고 있어요."
+          resolved: "{{ reReplaceAll `^https?://([^:/]+).*` `$1` $labels.instance }} 응답이 정상이에요."
           summary: "관제 서비스({{ reReplaceAll `^https?://([^:/]+).*` `$1` $labels.instance }})가 응답하지 않거나 2초 넘게 느려요."
           action: 운영팀이 확인 중이에요. 관제 화면이 늦게 보일 수 있어요.
       # ⑩ (그림) 비용 80%: AWS 예상 요금이 월 예산의 80% 이상
@@ -122,7 +122,7 @@ groups:
         labels: {severity: warning}
         annotations:
           title: 클라우드 비용 80% 도달
-          resolved: "AWS 예상 요금이 월 예산의 80% 아래로 내려갔어요."
+          resolved: "예상 요금이 예산 80% 아래예요."
           summary: "이번 달 클라우드 예상 요금이 예산의 {{ $value | humanizePercentage }}에 도달했어요."
           action: 불필요한 리소스를 정리하거나 예산을 조정해 주세요.
       # ⑪ 문 오래 열림 — 지표 coldguard_freezer_door_open(0/1)은 collector에 추가 요청 중, 들어오기 전엔 안 울림
@@ -136,7 +136,7 @@ groups:
           door: "{{ with printf `coldguard_freezer_door_open{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ $v := . | first | value }}{{ if eq $v 1.0 }}열림{{ else if eq $v 0.0 }}닫힘{{ else }}확인 불가{{ end }}{{ else }}확인 불가{{ end }}"
           cooling: "{{ with printf `coldguard_freezer_cooling{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ $v := . | first | value }}{{ if eq $v 1.0 }}가동{{ else if eq $v 0.0 }}대기{{ else }}확인 불가{{ end }}{{ else }}확인 불가{{ end }}"
           title: 냉동고 문 열림 지속
-          resolved: "오래 열려 있던 냉동고 문이 닫혔어요."
+          resolved: "문이 닫혔어요."
           summary: 냉동고 문이 3분 넘게 열려 있어요.
           action: 작업이 끝났다면 문을 닫아 주세요.
       # ⑫ 문 다시 열림: 10분 안에 열림→닫힘→열림 (15초 수집이라 그보다 짧은 개폐는 놓칠 수 있음)
@@ -149,7 +149,7 @@ groups:
           door: "{{ with printf `coldguard_freezer_door_open{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ $v := . | first | value }}{{ if eq $v 1.0 }}열림{{ else if eq $v 0.0 }}닫힘{{ else }}확인 불가{{ end }}{{ else }}확인 불가{{ end }}"
           cooling: "{{ with printf `coldguard_freezer_cooling{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ $v := . | first | value }}{{ if eq $v 1.0 }}가동{{ else if eq $v 0.0 }}대기{{ else }}확인 불가{{ end }}{{ else }}확인 불가{{ end }}"
           title: 냉동고 문 반복 개폐
-          resolved: "냉동고 문 반복 개폐가 멈췄어요."
+          resolved: "문 반복 개폐가 멈췄어요."
           summary: 10분 안에 문이 다시 열렸어요. 온도가 회복되기 전에 열면 위험 온도에 빨리 도달해요.
           action: 꼭 필요한 경우가 아니면 온도가 회복될 때까지 문을 닫아 두세요.
       # ⑭~⑯ 중앙 통제 API (app="control-api", 파드 2개) — 기준은 통제 API 담당 제안(11/26)
@@ -160,7 +160,7 @@ groups:
         labels: {severity: critical}
         annotations:
           title: 원격 제어 중단
-          resolved: "통제 API가 중앙 통신망(MQTT)에 다시 연결돼 원격 제어를 보낼 수 있어요."
+          resolved: "원격 제어가 다시 돼요."
           summary: 중앙 통제 서버가 통신망(MQTT)에 연결되지 않아 원격 제어 명령을 보낼 수 없어요. 상태 조회는 계속 돼요.
           action: 운영팀이 확인 중이에요. 급한 조작은 현장에서 직접 해 주세요.
       # ⑮ DB 끊김: 조회·명령 모두 불가
@@ -170,7 +170,7 @@ groups:
         labels: {severity: critical}
         annotations:
           title: 중앙 통제 서버 장애
-          resolved: "통제 API가 중앙 데이터베이스에 다시 연결됐어요."
+          resolved: "통제 서버 DB가 다시 연결됐어요."
           summary: 중앙 통제 서버가 데이터베이스에 연결되지 않아 원격 조회와 제어를 모두 할 수 없어요.
           action: 운영팀이 확인 중이에요. 급한 조작은 현장에서 직접 해 주세요.
       # ⑯ 응답 느림: 상태 확인(/healthz·/readyz)은 kubelet이 자주 불러 p95를 끌어내리므로 제외
@@ -181,7 +181,7 @@ groups:
         labels: {severity: warning}
         annotations:
           title: 원격 제어 응답 지연
-          resolved: "원격 제어 응답 시간이 정상(1초 이내)으로 돌아왔어요."
+          resolved: "응답이 1초 이내로 돌아왔어요."
           summary: "원격 조회·제어 응답이 느려요 (95%가 {{ $value | printf `%.1f` }}초 안에 응답)."
           action: 명령이 늦게 반영될 수 있어요. 같은 명령을 여러 번 보내지 말고 결과를 기다려 주세요.
       # ⑰ 중앙 워커 DB 끊김 — 저장 실패는 건수가 아니라 상태(메시지를 쥐고 재시도, 로그 storage_retry)
@@ -194,7 +194,7 @@ groups:
         labels: {severity: critical}
         annotations:
           title: 중앙 데이터 저장 지연
-          resolved: "중앙 수집 서버가 다시 데이터베이스에 저장하고 있어요."
+          resolved: "중앙 저장이 다시 돼요."
           summary: 중앙 서버가 데이터베이스에 연결되지 않아 측정 기록 저장이 미뤄지고 있어요. 기록은 버려지지 않고 연결이 돌아오면 저장돼요.
           action: 운영팀이 확인 중이에요. 현장 관제와 알림은 그대로 동작해요.
       # ⑱ 중앙 워커 거부: 형식 오류·같은 키 다른 내용(duplicate_conflict) — 정상 운영에선 0이어야 함
@@ -204,7 +204,7 @@ groups:
         labels: {severity: warning}
         annotations:
           title: 중앙 수신 데이터 이상
-          resolved: "최근 5분 동안 중앙에서 거부된 데이터가 없어요."
+          resolved: "거부된 데이터가 없어요."
           summary: "최근 5분 동안 중앙 서버가 형식이 맞지 않거나 내용이 엇갈리는 측정 기록 {{ $value | printf `%.0f` }}건을 거부했어요."
           action: 운영팀에 알려 주세요. 현장 장비 설정이나 위조된 데이터일 수 있어요.
       # ⑲ 중앙 워커 MQTT 끊김 — 시설 데이터가 중앙으로 안 들어옴 (현장은 쌓아 두었다가 재전송)
@@ -214,7 +214,7 @@ groups:
         labels: {severity: critical}
         annotations:
           title: 중앙 수신 중단
-          resolved: "중앙 수집 서버가 중앙 통신망(MQTT)에 다시 연결됐어요."
+          resolved: "중앙 수신이 다시 돼요."
           summary: 중앙 서버가 통신망(MQTT)에 연결되지 않아 시설 측정 기록을 받지 못하고 있어요. 기록은 현장에 보관됐다가 연결되면 다시 보내져요.
           action: 운영팀이 확인 중이에요. 현장 관제와 알림은 그대로 동작해요.
       # ⑳ 중앙 MySQL 다운 (mysqld-exporter 기준)
@@ -224,7 +224,7 @@ groups:
         labels: {severity: critical}
         annotations:
           title: 중앙 데이터베이스 장애
-          resolved: "중앙 데이터베이스가 다시 동작하고 있어요."
+          resolved: "중앙 DB가 다시 동작해요."
           summary: 중앙 데이터베이스가 응답하지 않아 기록 저장과 원격 조회·제어가 멈췄어요.
           action: 운영팀이 확인 중이에요. 급한 조작은 현장에서 직접 해 주세요.
       # ㉑ 중앙 워커 0개 — 워커는 2~4개로 늘고 줄지만 하나도 없으면 이상. EKS 전체 중지(시나리오 4)도 여기 잡힘
@@ -234,7 +234,7 @@ groups:
         labels: {severity: critical, site: central}
         annotations:
           title: 중앙 수집 서버 중지
-          resolved: "중앙 수집 서버가 다시 동작하고 있어요."
+          resolved: "중앙 수집 서버가 다시 동작해요."
           summary: 동작 중인 중앙 수집 서버가 하나도 없어요. 시설 기록이 중앙에 저장되지 않아요.
           action: 운영팀이 확인 중이에요. 기록은 현장에 보관됐다가 복구되면 다시 보내져요.
       # ㉒ 시설→중앙 브리지 끊김 — 11/26 04:44부터 6시간 넘게 끊겼는데 잡는 알림이 없었음
@@ -245,6 +245,6 @@ groups:
         labels: {severity: critical}
         annotations:
           title: 시설-중앙 연결 끊김
-          resolved: "시설과 중앙의 연결이 다시 이어졌어요. 끊긴 동안 쌓인 데이터는 자동으로 다시 보내요."
+          resolved: "연결이 복구돼 쌓인 데이터를 다시 보내요."
           summary: "시설 기록이 중앙 서버로 올라가지 못하고 시설에 쌓이고 있어요 (현재 대기 {{ with printf `broker_store_messages_count{site='%s'}` $labels.site | query }}{{ . | first | value | printf `%.0f` }}{{ else }}?{{ end }}건). 원격 제어 명령도 시설에 전달되지 않아요."
           action: 시설 네트워크(Tailscale)와 방화벽을 확인해 주세요. 연결되면 쌓인 기록은 자동으로 다시 보내져요.
