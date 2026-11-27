@@ -3,7 +3,7 @@ groups:
   - name: coldguard
     interval: 5s   # 규칙 평가 주기 (15s → 5s, 11/26 알림 속도 개선) — 수집은 15초라 평가만 앞당김
     rules:
-      # ① S3 온도 예측: 120초 안에 -25℃ 도달 예상 (앱은 '따뜻한 상태로 닫은 뒤 다시 연 경우'도 이 단계로 올림)
+      # ① S3 온도 예측: 50초 안에 -25℃ 도달 예상 (coldguard-apps PR #18, 이전 120초) (앱은 '따뜻한 상태로 닫은 뒤 다시 연 경우'도 이 단계로 올림)
       - alert: FreezerPredictedDanger
         expr: coldguard_freezer_alarm == 1
         labels: {severity: warning}
