@@ -28,6 +28,7 @@ tests:
     - exp_labels: {severity: critical, app: central-worker, site: central, pod: central-worker-0}
       exp_annotations:
         title: 중앙 데이터 저장 지연
+        resolved: "중앙 수집 서버가 다시 데이터베이스에 저장하고 있어요."
         summary: 중앙 서버가 데이터베이스에 연결되지 않아 측정 기록 저장이 미뤄지고 있어요. 기록은 버려지지 않고 연결이 돌아오면 저장돼요.
         action: 운영팀이 확인 중이에요. 현장 관제와 알림은 그대로 동작해요.
   - eval_time: 30s
@@ -38,6 +39,7 @@ tests:
     - exp_labels: {severity: warning, site: central}
       exp_annotations:
         title: 중앙 수신 데이터 이상
+        resolved: "최근 5분 동안 중앙에서 거부된 데이터가 없어요."
         summary: "최근 5분 동안 중앙 서버가 형식이 맞지 않거나 내용이 엇갈리는 측정 기록 2건을 거부했어요."
         action: 운영팀에 알려 주세요. 현장 장비 설정이나 위조된 데이터일 수 있어요.
   # 5분 지나면 해제
@@ -63,6 +65,7 @@ tests:
     - exp_labels: {severity: critical, app: central-worker, site: central, pod: central-worker-0}
       exp_annotations:
         title: 중앙 수신 중단
+        resolved: "중앙 수집 서버가 중앙 통신망(MQTT)에 다시 연결됐어요."
         summary: 중앙 서버가 통신망(MQTT)에 연결되지 않아 시설 측정 기록을 받지 못하고 있어요. 기록은 현장에 보관됐다가 연결되면 다시 보내져요.
         action: 운영팀이 확인 중이에요. 현장 관제와 알림은 그대로 동작해요.
   - eval_time: 2m
@@ -71,6 +74,7 @@ tests:
     - exp_labels: {severity: critical, app: mysqld-exporter, site: central}
       exp_annotations:
         title: 중앙 데이터베이스 장애
+        resolved: "중앙 데이터베이스가 다시 동작하고 있어요."
         summary: 중앙 데이터베이스가 응답하지 않아 기록 저장과 원격 조회·제어가 멈췄어요.
         action: 운영팀이 확인 중이에요. 급한 조작은 현장에서 직접 해 주세요.
   # 파드 수가 바뀌어도 1개 이상이면 안 울림
@@ -82,6 +86,7 @@ tests:
     - exp_labels: {severity: critical, site: central}
       exp_annotations:
         title: 중앙 수집 서버 중지
+        resolved: "중앙 수집 서버가 다시 동작하고 있어요."
         summary: 동작 중인 중앙 수집 서버가 하나도 없어요. 시설 기록이 중앙에 저장되지 않아요.
         action: 운영팀이 확인 중이에요. 기록은 현장에 보관됐다가 복구되면 다시 보내져요.
 - interval: 15s
@@ -99,5 +104,6 @@ tests:
     - exp_labels: {severity: critical, site: site01, job: mosquitto}
       exp_annotations:
         title: 시설-중앙 연결 끊김
+        resolved: "시설과 중앙의 연결이 다시 이어졌어요. 끊긴 동안 쌓인 데이터는 자동으로 다시 보내요."
         summary: "시설 기록이 중앙 서버로 올라가지 못하고 시설에 쌓이고 있어요 (현재 대기 3700건). 원격 제어 명령도 시설에 전달되지 않아요."
         action: 시설 네트워크(Tailscale)와 방화벽을 확인해 주세요. 연결되면 쌓인 기록은 자동으로 다시 보내져요.

@@ -17,5 +17,6 @@ tests:
           - exp_labels: {severity: warning}
             exp_annotations:
               title: 통제 화면 로그인 실패 반복
+              resolved: "최근 5분 동안 통제 화면 로그인 실패가 기준 아래로 줄었어요."
               summary: "최근 5분 동안 통제 화면 로그인이 9번 실패하거나 잠금에 걸렸어요."
               action: 본인이 아니라면 비밀번호를 바꾸고 보안 담당에게 알려 주세요.

@@ -66,6 +66,7 @@ tests:
         device: fz03
       exp_annotations:
         title: 냉동고 온도 상승 예측
+        resolved: "온도 상승 예측 상태가 끝났어요. 고온 경보로 넘어간 경우에는 고온 경보 알림이 따로 와요."
         summary: 약 100초 뒤 위험 온도(−25℃)에 도달할 것으로 예상돼요.
         action: 문이 열려 있다면 바로 닫아 주세요. 온도가 회복되기 전에 문을 다시 열어도 이 알림이 울려요.
         state: 고온 예측 경보
@@ -80,6 +81,7 @@ tests:
         device: fz03
       exp_annotations:
         title: 냉동고 고온 경보
+        resolved: "냉동고 온도가 위험 기준(−25℃) 아래로 돌아왔어요. 보관 물품 상태를 한 번 더 확인해 주세요."
         summary: 현재 -24.5℃로 위험 기준(−25℃)을 넘었어요.
         action: 문이 닫혀 있는지, 냉각 장치가 돌아가는지 바로 확인하고 보관 물품 상태를 점검해 주세요.
         state: 고온 경보
@@ -94,6 +96,7 @@ tests:
         device: fz02
       exp_annotations:
         title: 냉동고 측정 끊김
+        resolved: "냉동고 온도 측정값이 다시 들어오고 있어요."
         summary: 1분 넘게 냉동고 온도 측정값이 들어오지 않아요.
         action: 냉동고 센서의 전원과 통신 연결을 확인해 주세요.
         state: 데이터 확인 불가
@@ -107,6 +110,7 @@ tests:
         site: site01
       exp_annotations:
         title: 현장 데이터 저장 장애
+        resolved: "현장 서버가 측정값을 다시 데이터베이스에 저장하고 있어요."
         summary: 현장 서버가 측정값을 데이터베이스에 저장하지 못하고 있어요.
         action: 현장 서버 점검이 필요해요. 운영팀에 연락해 주세요.
   - eval_time: 150s
@@ -120,6 +124,7 @@ tests:
         site: site01
       exp_annotations:
         title: 비정상 원격 명령 반복
+        resolved: "최근 5분 동안 차단된 원격 명령이 기준 아래로 줄었어요."
         summary: 최근 5분 동안 원격 제어 명령 40건이 보안 검사에서 차단됐어요.
         action: 직접 보낸 명령이 아니라면 계정 비밀번호를 바꾸고 운영팀에 알려 주세요.
   - eval_time: 9m
@@ -133,6 +138,7 @@ tests:
         site: site02
       exp_annotations:
         title: 시설 연결 끊김
+        resolved: "시설에서 관제 센터로 오는 보고가 다시 들어오고 있어요."
         summary: 시설에서 관제 센터로 오는 보고가 2분 넘게 끊겼어요. 이 동안에는 다른 알림도 받을 수 없어요.
         action: 현장 인터넷과 서버 전원을 확인해 주세요.
   - eval_time: 60m
@@ -143,6 +149,7 @@ tests:
         site: site02
       exp_annotations:
         title: 시설 연결 끊김
+        resolved: "시설에서 관제 센터로 오는 보고가 다시 들어오고 있어요."
         summary: 시설에서 관제 센터로 오는 보고가 2분 넘게 끊겼어요. 이 동안에는 다른 알림도 받을 수 없어요.
         action: 현장 인터넷과 서버 전원을 확인해 주세요.
   - eval_time: 6m
@@ -153,6 +160,7 @@ tests:
         site: site01
       exp_annotations:
         title: 전송 대기 데이터 누적
+        resolved: "현장에 쌓여 있던 전송 대기 기록이 100건 아래로 줄었어요."
         summary: 관제 센터로 보내지 못한 기록 150건이 현장에 쌓여 있어요. 연결이 돌아오면 자동으로 다시 보내요.
         action: 30분 넘게 계속되면 운영팀에 알려 주세요.
   - eval_time: 3m
@@ -163,6 +171,7 @@ tests:
         instance: http://loki:3100/ready
       exp_annotations:
         title: 관제 서비스 응답 이상
+        resolved: "관제 서비스(loki)가 다시 정상으로 응답하고 있어요."
         summary: 관제 서비스(loki)가 응답하지 않거나 2초 넘게 느려요.
         action: 운영팀이 확인 중이에요. 관제 화면이 늦게 보일 수 있어요.
     - exp_labels:
@@ -170,6 +179,7 @@ tests:
         instance: http://grafana:3000/api/health
       exp_annotations:
         title: 관제 서비스 응답 이상
+        resolved: "관제 서비스(grafana)가 다시 정상으로 응답하고 있어요."
         summary: 관제 서비스(grafana)가 응답하지 않거나 2초 넘게 느려요.
         action: 운영팀이 확인 중이에요. 관제 화면이 늦게 보일 수 있어요.
   - eval_time: 1m
@@ -182,6 +192,7 @@ tests:
         severity: warning
       exp_annotations:
         title: 클라우드 비용 80% 도달
+        resolved: "AWS 예상 요금이 월 예산의 80% 아래로 내려갔어요."
         summary: 이번 달 클라우드 예상 요금이 예산의 84%에 도달했어요.
         action: 불필요한 리소스를 정리하거나 예산을 조정해 주세요.
   - eval_time: 2m
@@ -196,6 +207,7 @@ tests:
         device: fz04
       exp_annotations:
         title: 냉동고 문 열림 지속
+        resolved: "오래 열려 있던 냉동고 문이 닫혔어요."
         summary: 냉동고 문이 3분 넘게 열려 있어요.
         action: 작업이 끝났다면 문을 닫아 주세요.
         state: 정상
@@ -205,6 +217,7 @@ tests:
         action: 작업이 끝났다면 문을 닫아 주세요.
         summary: 냉동고 문이 3분 넘게 열려 있어요.
         title: 냉동고 문 열림 지속
+        resolved: "오래 열려 있던 냉동고 문이 닫혔어요."
         state: 데이터 확인 불가
         door: 열림
         cooling: 확인 불가
@@ -224,6 +237,7 @@ tests:
         device: fz05
       exp_annotations:
         title: 냉동고 문 반복 개폐
+        resolved: "냉동고 문 반복 개폐가 멈췄어요."
         summary: 10분 안에 문이 다시 열렸어요. 온도가 회복되기 전에 열면 위험 온도에 빨리 도달해요.
         action: 꼭 필요한 경우가 아니면 온도가 회복될 때까지 문을 닫아 두세요.
         state: 데이터 확인 불가
@@ -245,5 +259,6 @@ tests:
         mountpoint: /etc/hostname
       exp_annotations:
         title: 서버 저장 공간 부족
+        resolved: "관제 서버 저장 공간이 다시 여유 있어요(15% 이상)."
         summary: 서버 디스크 남은 공간이 10%예요.
         action: 오래된 기록 보관 기간을 줄이거나 디스크를 늘려 주세요.
