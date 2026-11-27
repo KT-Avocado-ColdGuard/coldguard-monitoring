@@ -3424,6 +3424,1016 @@
             "w": 8,
             "h": 8
           }
+        },
+        {
+          "type": "stat",
+          "title": "[중앙 부하] 시험 중 볼 숫자",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "description": "부하 콘솔 시험용. 주황 = 주의, 빨강 = 중지 검토.\n• 브로커 메모리: 컨테이너 상한 256Mi — 160Mi 주의, 200Mi 이상이면 중지(상한 초과 시 브로커 강제 종료)\n• 통제 API p95: 판정 500ms, 알림 1초\n• 오류율: 판정 1%, k6 자동 중지 5%\n• 시설 데이터 지연: 평소 약 16초, +5초(21초) 넘으면 콘솔 자동 중지 기준\n• 시설→중앙 대기열: 평소 약 60건, 늘어나면 중앙 쪽이 밀리는 것",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "sum(broker_clients_connected{site=\"central\"})",
+              "refId": "A",
+              "legendFormat": ""
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "sum(rate(broker_publish_messages_received{site=\"central\"}[1m]))",
+              "refId": "B",
+              "legendFormat": ""
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "max(container_memory_working_set_bytes{site=\"central\", pod=~\"mosquitto-[0-9a-f]+-.*\", container=\"mosquitto\"})",
+              "refId": "C",
+              "legendFormat": ""
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "sum(rate(coldguard_api_requests_total{site=\"central\", endpoint!~\"/healthz|/readyz\"}[1m])) or vector(0)",
+              "refId": "D",
+              "legendFormat": ""
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(coldguard_api_request_duration_seconds_bucket{site=\"central\", endpoint!~\"/healthz|/readyz\"}[1m])))",
+              "refId": "E",
+              "legendFormat": ""
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "(sum(rate(coldguard_api_requests_total{site=\"central\", endpoint!~\"/healthz|/readyz\", code!~\"2..\"}[1m])) or vector(0)) / sum(rate(coldguard_api_requests_total{site=\"central\", endpoint!~\"/healthz|/readyz\"}[1m]))",
+              "refId": "F",
+              "legendFormat": ""
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "max(cg:site_data_age_seconds{site=\"site01\"})",
+              "refId": "G",
+              "legendFormat": ""
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "sum(broker_store_messages_count{site=\"site01\", job=\"mosquitto\"})",
+              "refId": "H",
+              "legendFormat": ""
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "max(sum by (node) (rate(container_cpu_usage_seconds_total{site=\"central\", id=\"/\"}[1m])) / sum by (node) (kube_node_status_allocatable{site=\"central\", resource=\"cpu\"}))",
+              "refId": "I",
+              "legendFormat": ""
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "max(sum by (node) (container_memory_working_set_bytes{site=\"central\", id=\"/\"}) / sum by (node) (kube_node_status_allocatable{site=\"central\", resource=\"memory\"}))",
+              "refId": "J",
+              "legendFormat": ""
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "A"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "중앙 브로커 접속 수"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": null
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "B"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "중앙 브로커 수신 /초"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": null
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "C"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "중앙 브로커 메모리 (상한 256Mi)"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "bytes"
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": null
+                        },
+                        {
+                          "color": "orange",
+                          "value": 167772160
+                        },
+                        {
+                          "color": "red",
+                          "value": 209715200
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "D"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "통제 API 요청 /초"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": null
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "E"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "통제 API p95"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": null
+                        },
+                        {
+                          "color": "orange",
+                          "value": 0.5
+                        },
+                        {
+                          "color": "red",
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "F"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "통제 API 오류율"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": null
+                        },
+                        {
+                          "color": "orange",
+                          "value": 0.01
+                        },
+                        {
+                          "color": "red",
+                          "value": 0.05
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "G"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "시설 데이터 지연 (평소 약 16초)"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": null
+                        },
+                        {
+                          "color": "orange",
+                          "value": 21
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "H"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "시설→중앙 대기열 (평소 약 60)"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": null
+                        },
+                        {
+                          "color": "orange",
+                          "value": 1000
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "I"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "EKS 노드 CPU 최대"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": null
+                        },
+                        {
+                          "color": "orange",
+                          "value": 0.7
+                        },
+                        {
+                          "color": "red",
+                          "value": 0.9
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "J"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "EKS 노드 메모리 최대"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": null
+                        },
+                        {
+                          "color": "orange",
+                          "value": 0.8
+                        },
+                        {
+                          "color": "red",
+                          "value": 0.9
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "orientation": "horizontal",
+            "textMode": "value_and_name",
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "auto",
+            "wideLayout": true,
+            "text": {
+              "titleSize": 15,
+              "valueSize": 18
+            },
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "id": 99,
+          "gridPos": {
+            "x": 0,
+            "y": 60,
+            "w": 24,
+            "h": 14
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "[중앙 부하] 중앙 브로커 메시지 (초당)",
+          "description": "수신 = 부하 발생기·시설 브리지가 보낸 것, 송신 = 구독자에게 나간 것, 버림 = 처리 못 해 버린 것(0이어야 정상)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "sum(rate(broker_publish_messages_received{site=\"central\"}[1m]))",
+              "refId": "A",
+              "legendFormat": "수신"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "sum(rate(broker_publish_messages_sent{site=\"central\"}[1m]))",
+              "refId": "B",
+              "legendFormat": "송신"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "sum(rate(broker_publish_messages_dropped{site=\"central\"}[1m])) or vector(0)",
+              "refId": "C",
+              "legendFormat": "버림"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "fillOpacity": 10
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "id": 100,
+          "gridPos": {
+            "x": 0,
+            "y": 74,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "[중앙 부하] 중앙 브로커 접속 수",
+          "description": "부하 연결 + 시설 브리지 + 워커·통제 API 구독",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "sum(broker_clients_connected{site=\"central\"})",
+              "refId": "A",
+              "legendFormat": "접속"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "fillOpacity": 10
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "id": 101,
+          "gridPos": {
+            "x": 12,
+            "y": 74,
+            "w": 6,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "[중앙 부하] 중앙 브로커 메모리",
+          "description": "컨테이너 상한 256Mi. 점선 = 200Mi(중지 기준 제안)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "max(container_memory_working_set_bytes{site=\"central\", pod=~\"mosquitto-[0-9a-f]+-.*\", container=\"mosquitto\"})",
+              "refId": "A",
+              "legendFormat": "mosquitto"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "custom": {
+                "fillOpacity": 10,
+                "thresholdsStyle": {
+                  "mode": "dashed"
+                }
+              },
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "transparent",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 209715200
+                  }
+                ]
+              },
+              "max": 268435456
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "id": 102,
+          "gridPos": {
+            "x": 18,
+            "y": 74,
+            "w": 6,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "[중앙 부하] 통제 API 초당 요청 (엔드포인트별)",
+          "description": "상태 확인(/healthz·/readyz 제외는 하지 않음 — k6가 readyz도 부름)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "sum by (endpoint) (rate(coldguard_api_requests_total{site=\"central\"}[1m]))",
+              "refId": "A",
+              "legendFormat": "{{endpoint}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "fillOpacity": 10
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "id": 103,
+          "gridPos": {
+            "x": 0,
+            "y": 82,
+            "w": 8,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "[중앙 부하] 통제 API 응답 시간 p95",
+          "description": "점선 = 판정 500ms, 알림 1초",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(coldguard_api_request_duration_seconds_bucket{site=\"central\", endpoint!~\"/healthz|/readyz\"}[1m])))",
+              "refId": "A",
+              "legendFormat": "p95"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "custom": {
+                "fillOpacity": 10,
+                "thresholdsStyle": {
+                  "mode": "dashed"
+                }
+              },
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "transparent",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 0.5
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "id": 104,
+          "gridPos": {
+            "x": 8,
+            "y": 82,
+            "w": 8,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "[중앙 부하] 통제 API 응답 코드 (초당)",
+          "description": "2xx 외에는 오류. 429 = 요청 제한, 5xx = 서버 오류",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "sum by (code) (rate(coldguard_api_requests_total{site=\"central\"}[1m]))",
+              "refId": "A",
+              "legendFormat": "{{code}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "fillOpacity": 10
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "id": 105,
+          "gridPos": {
+            "x": 16,
+            "y": 82,
+            "w": 8,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "[중앙 부하] EKS 노드 CPU 사용률",
+          "description": "노드별 실제 사용 / 할당 가능 CPU",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "sum by (node) (rate(container_cpu_usage_seconds_total{site=\"central\", id=\"/\"}[1m])) / sum by (node) (kube_node_status_allocatable{site=\"central\", resource=\"cpu\"})",
+              "refId": "A",
+              "legendFormat": "{{node}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "custom": {
+                "fillOpacity": 10,
+                "thresholdsStyle": {
+                  "mode": "dashed"
+                }
+              },
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "transparent",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.9
+                  }
+                ]
+              },
+              "max": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "id": 106,
+          "gridPos": {
+            "x": 0,
+            "y": 90,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "[중앙 부하] EKS 노드 메모리 사용률",
+          "description": "노드별 사용 메모리 / 할당 가능 메모리",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "sum by (node) (container_memory_working_set_bytes{site=\"central\", id=\"/\"}) / sum by (node) (kube_node_status_allocatable{site=\"central\", resource=\"memory\"})",
+              "refId": "A",
+              "legendFormat": "{{node}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "custom": {
+                "fillOpacity": 10,
+                "thresholdsStyle": {
+                  "mode": "dashed"
+                }
+              },
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "transparent",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.9
+                  }
+                ]
+              },
+              "max": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "id": 107,
+          "gridPos": {
+            "x": 12,
+            "y": 90,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "[중앙 부하] 중단 감시: 시설 데이터 지연 · 대기열 · 중앙 저장",
+          "description": "시설 데이터 지연(초)은 평소 약 16초. 대기열이 늘거나 중앙 저장이 줄면 실제 업무 데이터가 밀리는 것",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "max(cg:site_data_age_seconds{site=\"site01\"})",
+              "refId": "A",
+              "legendFormat": "시설 데이터 지연(초)"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "sum(broker_store_messages_count{site=\"site01\", job=\"mosquitto\"})",
+              "refId": "B",
+              "legendFormat": "시설→중앙 대기열"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "expr": "sum(rate(coldguard_central_messages_total{site=\"central\", result=\"stored\"}[1m]))",
+              "refId": "C",
+              "legendFormat": "중앙 저장 /초"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "fillOpacity": 10
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "id": 108,
+          "gridPos": {
+            "x": 0,
+            "y": 98,
+            "w": 24,
+            "h": 8
+          }
         }
       ]
     },
