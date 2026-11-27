@@ -5,7 +5,8 @@ groups:
     rules:
       # ① S3 온도 예측: 50초 안에 -25℃ 도달 예상 (coldguard-apps PR #18, 이전 120초) (앱은 '따뜻한 상태로 닫은 뒤 다시 연 경우'도 이 단계로 올림)
       - alert: FreezerPredictedDanger
-        expr: coldguard_freezer_alarm == 1
+        # 고온(2)으로 넘어가도 이미 울린 예측 경보는 유지 → '해결'은 정상으로 돌아왔을 때만 (11/27)
+        expr: coldguard_freezer_alarm == 1 or (coldguard_freezer_alarm == 2 and on (site, device) ALERTS{alertname="FreezerPredictedDanger", alertstate="firing"})
         labels: {severity: warning}
         annotations:
           # 고객 알림 상세: 현장 화면 카드와 같은 항목 (State·문·냉각) — 문·냉각 지표는 collector 추가 요청 중
@@ -14,7 +15,7 @@ groups:
           cooling: "{{ with printf `coldguard_freezer_cooling{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ $v := . | first | value }}{{ if eq $v 1.0 }}가동{{ else if eq $v 0.0 }}대기{{ else }}확인 불가{{ end }}{{ else }}확인 불가{{ end }}"
           title: 냉동고 온도 상승 예측
           resolved: "온도 상승 예측이 끝났어요."
-          summary: "약 {{ with printf `coldguard_freezer_time_to_danger_seconds{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ . | first | value | printf `%.0f` }}{{ end }}초 뒤 위험 온도(−25℃)에 도달할 것으로 예상돼요."
+          summary: "{{ $eta := -1.0 }}{{ with printf `coldguard_freezer_time_to_danger_seconds{site='%s',device='%s'}` $labels.site $labels.device | query }}{{ $eta = . | first | value }}{{ end }}{{ if gt $eta 0.0 }}약 {{ printf `%.0f` $eta }}초 뒤 위험 온도(−25℃)에 도달할 것으로 예상돼요.{{ else }}위험 온도(−25℃)에 도달했어요. 고온 경보를 확인해 주세요.{{ end }}"
           action: 문이 열려 있다면 바로 닫아 주세요. 온도가 회복되기 전에 문을 다시 열어도 이 알림이 울려요.
       # ② 고온: 이미 -25℃ 초과
       - alert: FreezerHighTemp

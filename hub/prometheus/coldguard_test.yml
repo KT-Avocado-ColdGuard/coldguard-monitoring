@@ -262,3 +262,41 @@ tests:
         resolved: "저장 공간이 다시 여유 있어요."
         summary: 서버 디스크 남은 공간이 10%예요.
         action: 오래된 기록 보관 기간을 줄이거나 디스크를 늘려 주세요.
+
+- interval: 15s
+  # 예측 경보가 고온으로 넘어가도 해결되지 않고, 정상으로 돌아와야 해결. 예측 없이 바로 고온이면 예측 경보 없음
+  input_series:
+  - series: coldguard_freezer_alarm{site="site01",device="fz09"}
+    values: 0 1 1 2 2 2 0 0
+  - series: coldguard_freezer_time_to_danger_seconds{site="site01",device="fz09"}
+    values: 600 40 30 0 0 0 600 600
+  - series: coldguard_freezer_alarm{site="site01",device="fz08"}
+    values: 0 0 2 2 2 2 2 2
+  alert_rule_test:
+  - eval_time: 15s
+    alertname: FreezerPredictedDanger
+    exp_alerts:
+    - exp_labels: {severity: warning, site: site01, device: fz09}
+      exp_annotations:
+        title: 냉동고 온도 상승 예측
+        resolved: "온도 상승 예측이 끝났어요."
+        summary: 약 40초 뒤 위험 온도(−25℃)에 도달할 것으로 예상돼요.
+        action: 문이 열려 있다면 바로 닫아 주세요. 온도가 회복되기 전에 문을 다시 열어도 이 알림이 울려요.
+        state: 고온 예측 경보
+        door: 확인 불가
+        cooling: 확인 불가
+  - eval_time: 60s
+    alertname: FreezerPredictedDanger
+    exp_alerts:
+    - exp_labels: {severity: warning, site: site01, device: fz09}
+      exp_annotations:
+        title: 냉동고 온도 상승 예측
+        resolved: "온도 상승 예측이 끝났어요."
+        summary: 위험 온도(−25℃)에 도달했어요. 고온 경보를 확인해 주세요.
+        action: 문이 열려 있다면 바로 닫아 주세요. 온도가 회복되기 전에 문을 다시 열어도 이 알림이 울려요.
+        state: 고온 경보
+        door: 확인 불가
+        cooling: 확인 불가
+  - eval_time: 100s
+    alertname: FreezerPredictedDanger
+    exp_alerts: []
