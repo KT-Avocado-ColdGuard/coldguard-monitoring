@@ -127,7 +127,8 @@
             "align": "left",
             "cellOptions": {
               "type": "auto"
-            }
+            },
+            "minWidth": 50
           }
         },
         "overrides": [
@@ -144,28 +145,24 @@
                     "type": "value",
                     "options": {
                       "alerts": {
-                        "text": "진행 중인 경보 (건)",
+                        "text": "진행 중 경보(건)",
                         "index": 0
                       },
                       "freezers": {
-                        "text": "정상 운영 냉동고 (대)",
+                        "text": "정상 냉동고(대)",
                         "index": 1
                       },
                       "link": {
-                        "text": "시설 연결 (마지막 수신 후 초)",
+                        "text": "마지막 수신 후(초)",
                         "index": 2
                       },
                       "blocked": {
-                        "text": "차단한 위험 명령 (건, 선택 기간)",
+                        "text": "차단 명령(건)",
                         "index": 3
                       }
                     }
                   }
                 ]
-              },
-              {
-                "id": "custom.width",
-                "value": 340
               }
             ]
           },
@@ -227,7 +224,7 @@
                         "index": 8
                       },
                       "blockedsome": {
-                        "text": "차단함 (보안 검사가 막음)",
+                        "text": "차단함",
                         "color": "orange",
                         "index": 9
                       }
@@ -241,10 +238,6 @@
                   "type": "color-background",
                   "mode": "basic"
                 }
-              },
-              {
-                "id": "custom.width",
-                "value": 260
               }
             ]
           },
@@ -266,6 +259,10 @@
                     }
                   }
                 ]
+              },
+              {
+                "id": "custom.width",
+                "value": 60
               }
             ]
           }
@@ -273,7 +270,7 @@
       },
       "options": {
         "showHeader": true,
-        "cellHeight": "md",
+        "cellHeight": "sm",
         "footer": {
           "show": false
         }
@@ -281,7 +278,7 @@
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 24,
+        "w": 12,
         "h": 8
       }
     },
@@ -412,10 +409,10 @@
         }
       },
       "gridPos": {
-        "x": 0,
-        "y": 8,
-        "w": 24,
-        "h": 7
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
       },
       "id": 5
     },
@@ -483,7 +480,7 @@
       "id": 6,
       "gridPos": {
         "x": 0,
-        "y": 15,
+        "y": 8,
         "w": 24,
         "h": 9
       },
@@ -562,7 +559,7 @@
       "id": 7,
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 17,
         "w": 24,
         "h": 8
       },
