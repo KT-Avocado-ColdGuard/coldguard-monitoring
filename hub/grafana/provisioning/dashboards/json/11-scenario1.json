@@ -1,0 +1,628 @@
+{
+  "templating": {
+    "list": [
+      {
+        "name": "site",
+        "label": "시설",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prom"
+        },
+        "query": {
+          "query": "label_values(coldguard_freezer_temperature_celsius, site)",
+          "refId": "v"
+        },
+        "definition": "label_values(coldguard_freezer_temperature_celsius, site)",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "sort": 1
+      },
+      {
+        "name": "device",
+        "label": "냉동고",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prom"
+        },
+        "query": {
+          "query": "label_values(coldguard_freezer_temperature_celsius{site=~\"$site\"}, device)",
+          "refId": "v"
+        },
+        "definition": "label_values(coldguard_freezer_temperature_celsius{site=~\"$site\"}, device)",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "sort": 1
+      },
+      {
+        "name": "budget",
+        "label": "월 예산($)",
+        "type": "textbox",
+        "query": "50",
+        "current": {
+          "text": "50",
+          "value": "50"
+        },
+        "hide": 2
+      },
+      {
+        "name": "p_eks",
+        "label": "EKS($/h)",
+        "type": "textbox",
+        "query": "0.10",
+        "current": {
+          "text": "0.10",
+          "value": "0.10"
+        },
+        "hide": 2
+      },
+      {
+        "name": "p_node",
+        "label": "노드($/h)",
+        "type": "textbox",
+        "query": "0.052",
+        "current": {
+          "text": "0.052",
+          "value": "0.052"
+        },
+        "hide": 2
+      },
+      {
+        "name": "node_disk",
+        "label": "노드 디스크(GB)",
+        "type": "textbox",
+        "query": "20",
+        "current": {
+          "text": "20",
+          "value": "20"
+        },
+        "hide": 2
+      },
+      {
+        "name": "p_gb",
+        "label": "gp3($/GB월)",
+        "type": "textbox",
+        "query": "0.0912",
+        "current": {
+          "text": "0.0912",
+          "value": "0.0912"
+        },
+        "hide": 2
+      },
+      {
+        "name": "n_nat",
+        "label": "NAT 수",
+        "type": "textbox",
+        "query": "2",
+        "current": {
+          "text": "2",
+          "value": "2"
+        },
+        "hide": 2
+      },
+      {
+        "name": "p_nat",
+        "label": "NAT($/h)",
+        "type": "textbox",
+        "query": "0.0052",
+        "current": {
+          "text": "0.0052",
+          "value": "0.0052"
+        },
+        "hide": 2
+      },
+      {
+        "name": "p_ip",
+        "label": "공인IP($/h)",
+        "type": "textbox",
+        "query": "0.005",
+        "current": {
+          "text": "0.005",
+          "value": "0.005"
+        },
+        "hide": 2
+      }
+    ]
+  },
+  "graphTooltip": 1,
+  "schemaVersion": 41,
+  "timezone": "browser",
+  "editable": true,
+  "uid": "cg-s1",
+  "title": "시나리오 1 · 온도 경보",
+  "tags": [
+    "coldguard",
+    "시나리오"
+  ],
+  "panels": [
+    {
+      "type": "table",
+      "title": "냉동고 목록",
+      "description": "냉동고별 현재 온도 · 경보 상태 · 위험 온도(−25℃) 도달 예상 · 마지막 측정 후 경과",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "max by (site, device) (coldguard_freezer_temperature_celsius{site=~\"$site\", device=~\"$device\"})",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "max by (site, device) (coldguard_freezer_alarm{site=~\"$site\", device=~\"$device\"})",
+          "refId": "B",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "max by (site, device) (coldguard_freezer_time_to_danger_seconds{site=~\"$site\", device=~\"$device\"})",
+          "refId": "C",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "max by (site, device) (time() - coldguard_freezer_last_measurement_timestamp_seconds{site=~\"$site\", device=~\"$device\"} and coldguard_freezer_last_measurement_timestamp_seconds{site=~\"$site\", device=~\"$device\"} > 0)",
+          "refId": "D",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "device",
+                "Value #A",
+                "Value #B",
+                "Value #C",
+                "Value #D"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "device": "냉동고",
+              "Value #A": "현재 온도",
+              "Value #B": "경보 상태",
+              "Value #C": "−25℃ 도달까지",
+              "Value #D": "마지막 측정 후 경과"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "냉동고"
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "center"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "현재 온도"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": -27
+                    },
+                    {
+                      "color": "red",
+                      "value": -25
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "경보 상태"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "정상",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "예측 경보",
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "2": {
+                        "text": "고온 경보",
+                        "color": "red",
+                        "index": 2
+                      },
+                      "3": {
+                        "text": "데이터 확인 불가",
+                        "color": "purple",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "−25℃ 도달까지"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null+nan",
+                      "result": {
+                        "text": "예측 없음",
+                        "color": "text",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 120
+                    },
+                    {
+                      "color": "green",
+                      "value": 600
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "마지막 측정 후 경과"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 15
+                    },
+                    {
+                      "color": "red",
+                      "value": 60
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 7
+      },
+      "id": 1
+    },
+    {
+      "type": "timeseries",
+      "title": "온도 추이 (1분 평균 · 빨간색 = 위험, −25℃ 초과)",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "avg_over_time(coldguard_freezer_temperature_celsius{site=~\"$site\", device=~\"$device\"}[1m]) and coldguard_freezer_data_available{site=~\"$site\", device=~\"$device\"} == 1",
+          "legendFormat": "{{device}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": -25
+              }
+            ]
+          },
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line+area"
+            },
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "spanNulls": false,
+            "axisSoftMin": -32,
+            "axisSoftMax": -18
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 2,
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 24,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "description": "센서 값의 잔떨림(±0.4℃)을 1분 평균으로 눌러 추세만 보이게 함. 세로축은 −32~−18℃로 고정(벗어나면 자동 확장). 경보 판정은 원래 값으로 하므로 이 그래프와 무관."
+    },
+    {
+      "type": "state-timeline",
+      "title": "경보 상태 이력",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "coldguard_freezer_alarm{site=~\"$site\", device=~\"$device\"}",
+          "legendFormat": "{{site}} / {{device}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "정상",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "예측 경보",
+                  "color": "orange",
+                  "index": 1
+                },
+                "2": {
+                  "text": "고온 경보",
+                  "color": "red",
+                  "index": 2
+                },
+                "3": {
+                  "text": "데이터 확인 불가",
+                  "color": "purple",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "showValue": "never",
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 3,
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      }
+    }
+  ],
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "5s",
+  "links": []
+}

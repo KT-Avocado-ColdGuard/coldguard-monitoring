@@ -3,7 +3,7 @@ global:
 templates: [/etc/alertmanager/templates/*.tmpl]
 route:
   receiver: discord
-  group_by: [alertname, site]
+  group_by: ['...']        # 알림마다 따로 보냄 (11/28: 정상·경보가 한 메시지로 묶이던 문제)
   group_wait: 5s          # 첫 알림 대기 (10s → 5s, 11/26 알림 속도 개선)
   group_interval: 30s     # 같은 묶음에 새 알림이 붙을 때 대기 (1m → 30s)
   repeat_interval: 1h

@@ -360,3 +360,30 @@ tests:
   - eval_time: 16m
     alertname: FreezerDoorReopened
     exp_alerts: []
+
+# 11/28 고온 깜빡임 방지: alarm이 2 → 0으로 내려가도 30초(keep_firing_for) 동안 유지, 그 뒤 해결
+- interval: 15s
+  input_series:
+  - series: coldguard_freezer_alarm{site="site01",device="fz08"}
+    values: 2 2 0 0 0 0 0 0
+  - series: coldguard_freezer_temperature_celsius{site="site01",device="fz08"}
+    values: -24.5x7
+  - series: coldguard_freezer_door_open{site="site01",device="fz08"}
+    values: 0x7
+  - series: coldguard_freezer_cooling{site="site01",device="fz08"}
+    values: 0x7
+  alert_rule_test:
+  - eval_time: 45s
+    alertname: FreezerHighTemp
+    exp_alerts:
+    - exp_labels: {severity: critical, site: site01, device: fz08}
+      exp_annotations:
+        title: 냉동고 고온 경보
+        resolved: "온도가 −25℃ 아래로 돌아왔어요."
+        summary: 현재 -24.5℃로 위험 기준(−25℃)을 넘었어요.
+        action: 문이 닫혀 있는지, 냉각 장치가 돌아가는지 바로 확인하고 보관 물품 상태를 점검해 주세요.
+        state: 고온 경보
+        door: 닫힘
+        cooling: 대기
+  - eval_time: 75s
+    alertname: FreezerHighTemp

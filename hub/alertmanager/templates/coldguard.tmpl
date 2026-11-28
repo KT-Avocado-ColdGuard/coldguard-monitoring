@@ -3,7 +3,7 @@
 {{ define "cg.name" }}{{ or .CommonAnnotations.title .CommonLabels.alertname }}{{ end }}
 {{ define "cg.icon" }}{{ if eq .Status "resolved" }}✅{{ else if eq .CommonLabels.severity "critical" }}🔴{{ else }}🟠{{ end }}{{ end }}
 {{ define "cg.level" }}{{ if eq .Status "resolved" }}해결{{ else if eq .CommonLabels.severity "critical" }}긴급{{ else }}주의{{ end }}{{ end }}
-{{ define "cg.where" }}{{ or .Labels.site "관제 센터" }}{{ end }}
+{{ define "cg.where" }}{{ or .Labels.device .Labels.site "관제 센터" }}{{ end }}
 {{ define "cg.state" }}{{ if eq .Status "resolved" }}정상{{ else }}{{ or .Annotations.state .Annotations.title }}{{ end }}{{ end }}
 {{ define "cg.when" }}{{ if eq .Status "resolved" }}{{ template "cg.time" .StartsAt }} 발생 → {{ template "cg.time" .EndsAt }} 해결{{ else }}{{ template "cg.time" .StartsAt }} 발생{{ end }}{{ end }}
 
@@ -12,8 +12,7 @@
 {{ define "cg.discord" }}{{ range .Alerts }}📍 {{ template "cg.where" . }}
 **State : {{ template "cg.state" . }}**
 {{ if eq .Status "resolved" }}{{ or .Annotations.resolved "정상으로 돌아왔어요." }}{{ else }}{{ .Annotations.summary }}{{ end }}
-{{ with .Labels.device }}장비 : {{ . }}
-{{ end }}{{ if eq .Status "firing" }}{{ with .Annotations.door }}문 : {{ . }}
+{{ if eq .Status "firing" }}{{ with .Annotations.door }}문 : {{ . }}
 {{ end }}{{ with .Annotations.cooling }}냉각 : {{ . }}
 {{ end }}{{ end }}🕒 {{ template "cg.when" . }}
 {{ if eq .Status "firing" }}{{ with .Annotations.action }}👉 {{ . }}
@@ -28,7 +27,7 @@
 <div style="font-size:20px;font-weight:700;margin-bottom:6px">State : {{ template "cg.state" . }}</div>
 <div style="font-size:15px;font-weight:600;line-height:1.6;margin-bottom:10px">{{ if eq .Status "resolved" }}{{ or .Annotations.resolved "정상으로 돌아왔어요." }}{{ else }}{{ .Annotations.summary }}{{ end }}</div>
 
-<div style="font-size:15px;line-height:1.8">{{ with .Labels.device }}장비 : {{ . }}<br>{{ end }}{{ if eq .Status "firing" }}{{ with .Annotations.door }}문 : {{ . }}<br>{{ end }}{{ with .Annotations.cooling }}냉각 : {{ . }}<br>{{ end }}{{ end }}</div>
+<div style="font-size:15px;line-height:1.8">{{ if eq .Status "firing" }}{{ with .Annotations.door }}문 : {{ . }}<br>{{ end }}{{ with .Annotations.cooling }}냉각 : {{ . }}<br>{{ end }}{{ end }}</div>
 <div style="font-size:13px;color:#57606a">🕒 {{ template "cg.when" . }}</div>
 {{ if eq .Status "firing" }}{{ with .Annotations.action }}<div style="margin-top:12px;padding:10px 12px;background:#fff8c5;border-radius:8px;font-size:14px">👉 {{ . }}</div>{{ end }}{{ end }}
 </div>{{ end }}

@@ -1,0 +1,737 @@
+{
+  "templating": {
+    "list": [
+      {
+        "name": "site",
+        "label": "시설",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prom"
+        },
+        "query": {
+          "query": "label_values(coldguard_freezer_temperature_celsius, site)",
+          "refId": "v"
+        },
+        "definition": "label_values(coldguard_freezer_temperature_celsius, site)",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "sort": 1
+      },
+      {
+        "name": "device",
+        "label": "냉동고",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prom"
+        },
+        "query": {
+          "query": "label_values(coldguard_freezer_temperature_celsius{site=~\"$site\"}, device)",
+          "refId": "v"
+        },
+        "definition": "label_values(coldguard_freezer_temperature_celsius{site=~\"$site\"}, device)",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "sort": 1
+      },
+      {
+        "name": "budget",
+        "label": "월 예산($)",
+        "type": "textbox",
+        "query": "50",
+        "current": {
+          "text": "50",
+          "value": "50"
+        },
+        "hide": 2
+      },
+      {
+        "name": "p_eks",
+        "label": "EKS($/h)",
+        "type": "textbox",
+        "query": "0.10",
+        "current": {
+          "text": "0.10",
+          "value": "0.10"
+        },
+        "hide": 2
+      },
+      {
+        "name": "p_node",
+        "label": "노드($/h)",
+        "type": "textbox",
+        "query": "0.052",
+        "current": {
+          "text": "0.052",
+          "value": "0.052"
+        },
+        "hide": 2
+      },
+      {
+        "name": "node_disk",
+        "label": "노드 디스크(GB)",
+        "type": "textbox",
+        "query": "20",
+        "current": {
+          "text": "20",
+          "value": "20"
+        },
+        "hide": 2
+      },
+      {
+        "name": "p_gb",
+        "label": "gp3($/GB월)",
+        "type": "textbox",
+        "query": "0.0912",
+        "current": {
+          "text": "0.0912",
+          "value": "0.0912"
+        },
+        "hide": 2
+      },
+      {
+        "name": "n_nat",
+        "label": "NAT 수",
+        "type": "textbox",
+        "query": "2",
+        "current": {
+          "text": "2",
+          "value": "2"
+        },
+        "hide": 2
+      },
+      {
+        "name": "p_nat",
+        "label": "NAT($/h)",
+        "type": "textbox",
+        "query": "0.0052",
+        "current": {
+          "text": "0.0052",
+          "value": "0.0052"
+        },
+        "hide": 2
+      },
+      {
+        "name": "p_ip",
+        "label": "공인IP($/h)",
+        "type": "textbox",
+        "query": "0.005",
+        "current": {
+          "text": "0.005",
+          "value": "0.005"
+        },
+        "hide": 2
+      }
+    ]
+  },
+  "graphTooltip": 1,
+  "schemaVersion": 41,
+  "timezone": "browser",
+  "editable": true,
+  "uid": "cg-s4",
+  "title": "시나리오 4 · 부하 시험",
+  "tags": [
+    "coldguard",
+    "시나리오"
+  ],
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "[중앙 부하] 중앙 브로커 메시지 (초당)",
+      "description": "수신 = 부하 발생기·시설 브리지가 보낸 것, 송신 = 구독자에게 나간 것, 버림 = 처리 못 해 버린 것(0이어야 정상)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "sum(rate(broker_publish_messages_received{site=\"central\"}[1m]))",
+          "refId": "A",
+          "legendFormat": "수신"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "sum(rate(broker_publish_messages_sent{site=\"central\"}[1m]))",
+          "refId": "B",
+          "legendFormat": "송신"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "sum(rate(broker_publish_messages_dropped{site=\"central\"}[1m])) or vector(0)",
+          "refId": "C",
+          "legendFormat": "버림"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 10
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 6
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "[중앙 부하] 중앙 브로커 접속 수",
+      "description": "부하 연결 + 시설 브리지 + 워커·통제 API 구독",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "sum(broker_clients_connected{site=\"central\"})",
+          "refId": "A",
+          "legendFormat": "접속"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 10
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 2,
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 6
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "[중앙 부하] 중앙 브로커 메모리",
+      "description": "컨테이너 상한 512Mi. 점선 주황 = 320Mi(주의), 빨강 = 400Mi(중지)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "max(container_memory_working_set_bytes{site=\"central\", pod=~\"mosquitto-[0-9a-f]+-.*\", container=\"mosquitto\"})",
+          "refId": "A",
+          "legendFormat": "mosquitto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "fillOpacity": 10,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 335544320
+              },
+              {
+                "color": "red",
+                "value": 419430400
+              }
+            ]
+          },
+          "max": 536870912
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 3,
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 6
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "[중앙 부하] 통제 API 초당 요청 (엔드포인트별)",
+      "description": "상태 확인(/healthz·/readyz 제외는 하지 않음 — k6가 readyz도 부름)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "sum by (endpoint) (rate(coldguard_api_requests_total{site=\"central\"}[1m]))",
+          "refId": "A",
+          "legendFormat": "{{endpoint}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 10
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 4,
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 8,
+        "h": 6
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "[중앙 부하] 통제 API 응답 시간 p95",
+      "description": "점선 = 판정 500ms, 알림 1초",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(coldguard_api_request_duration_seconds_bucket{site=\"central\", endpoint!~\"/healthz|/readyz\"}[1m])))",
+          "refId": "A",
+          "legendFormat": "p95"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "fillOpacity": 10,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.5
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 5,
+      "gridPos": {
+        "x": 8,
+        "y": 6,
+        "w": 8,
+        "h": 6
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "[중앙 부하] 통제 API 응답 코드 (초당)",
+      "description": "2xx 외에는 오류. 429 = 요청 제한, 5xx = 서버 오류",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "sum by (code) (rate(coldguard_api_requests_total{site=\"central\"}[1m]))",
+          "refId": "A",
+          "legendFormat": "{{code}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 10
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 16,
+        "y": 6,
+        "w": 8,
+        "h": 6
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 7,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "title": "[워커 확장] 워커 CPU (요청 대비 %) · 워커 수",
+      "description": "HPA는 워커 평균 CPU가 요청량(50m)의 70%를 넘으면 워커를 늘립니다(최대 4개). 줄일 때는 5분 기다립니다. 굵은 선 = HPA 판단값(평균), 점선 = 확장 기준 70%, 오른쪽 축 = 워커 수.",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "legendFormat": "{{pod}}",
+          "expr": "100 * sum by (pod) (rate(container_cpu_usage_seconds_total{site=\"central\", pod=~\"central-worker-.*\", container!=\"\", container!=\"POD\"}[1m])) / sum by (pod) (kube_pod_container_resource_requests{site=\"central\", pod=~\"central-worker-.*\", resource=\"cpu\"})"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "legendFormat": "HPA 판단값 (평균)",
+          "expr": "max(kube_horizontalpodautoscaler_status_target_metric{horizontalpodautoscaler=\"central-worker\", metric_name=\"cpu\", metric_target_type=\"utilization\"})"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "legendFormat": "확장 기준",
+          "expr": "max(kube_horizontalpodautoscaler_spec_target_metric{horizontalpodautoscaler=\"central-worker\", metric_name=\"cpu\"})"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "legendFormat": "워커 수",
+          "expr": "max(kube_horizontalpodautoscaler_status_current_replicas{horizontalpodautoscaler=\"central-worker\"})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "HPA 판단값 (평균)"
+            },
+            "properties": [
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "확장 기준"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "워커 수"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 5
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "워커 수"
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.lineInterpolation",
+                "value": "stepAfter"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "[중앙 부하] 중단 감시: 시설 데이터 지연 · 대기열 · 중앙 저장",
+      "description": "시설 데이터 지연(초)은 평소 약 16초. 대기열이 늘거나 중앙 저장이 줄면 실제 업무 데이터가 밀리는 것",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "max(cg:site_data_age_seconds{site=\"site01\"})",
+          "refId": "A",
+          "legendFormat": "시설 데이터 지연(초)"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "sum(broker_store_messages_count{site=\"site01\", job=\"mosquitto\"})",
+          "refId": "B",
+          "legendFormat": "시설→중앙 대기열"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "expr": "sum(rate(coldguard_central_messages_total{site=\"central\", result=\"stored\"}[1m]))",
+          "refId": "C",
+          "legendFormat": "중앙 저장 /초"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 10
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 8,
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 7
+      }
+    }
+  ],
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "refresh": "5s",
+  "links": []
+}

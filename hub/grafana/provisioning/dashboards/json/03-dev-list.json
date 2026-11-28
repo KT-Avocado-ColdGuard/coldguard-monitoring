@@ -3432,7 +3432,7 @@
             "type": "prometheus",
             "uid": "prom"
           },
-          "description": "부하 콘솔 시험용. 주황 = 주의, 빨강 = 중지 검토.\n• 브로커 메모리: 컨테이너 상한 256Mi — 160Mi 주의, 200Mi 이상이면 중지(상한 초과 시 브로커 강제 종료)\n• 통제 API p95: 판정 500ms, 알림 1초\n• 오류율: 판정 1%, k6 자동 중지 5%\n• 시설 데이터 지연: 평소 약 16초, +5초(21초) 넘으면 콘솔 자동 중지 기준\n• 시설→중앙 대기열: 평소 약 60건, 늘어나면 중앙 쪽이 밀리는 것",
+          "description": "부하 콘솔 시험용. 주황 = 주의, 빨강 = 중지 검토.\n• 브로커 메모리: 컨테이너 상한 512Mi — 320Mi 주의, 400Mi 이상이면 중지(상한 초과 시 브로커 강제 종료)\n• 통제 API p95: 판정 500ms, 알림 1초\n• 오류율: 판정 1%, k6 자동 중지 5%\n• 시설 데이터 지연: 평소 약 16초, +5초(21초) 넘으면 콘솔 자동 중지 기준\n• 시설→중앙 대기열: 평소 약 60건, 늘어나면 중앙 쪽이 밀리는 것",
           "targets": [
             {
               "datasource": {
@@ -3613,7 +3613,7 @@
                 "properties": [
                   {
                     "id": "displayName",
-                    "value": "중앙 브로커 메모리 (상한 256Mi)"
+                    "value": "중앙 브로커 메모리 (상한 512Mi)"
                   },
                   {
                     "id": "unit",
@@ -3630,11 +3630,11 @@
                         },
                         {
                           "color": "orange",
-                          "value": 167772160
+                          "value": 335544320
                         },
                         {
                           "color": "red",
-                          "value": 209715200
+                          "value": 419430400
                         }
                       ]
                     }
@@ -4027,7 +4027,7 @@
         {
           "type": "timeseries",
           "title": "[중앙 부하] 중앙 브로커 메모리",
-          "description": "컨테이너 상한 256Mi. 점선 = 200Mi(중지 기준 제안)",
+          "description": "컨테이너 상한 512Mi. 점선 주황 = 320Mi(주의), 빨강 = 400Mi(중지)",
           "datasource": {
             "type": "prometheus",
             "uid": "prom"
@@ -4061,12 +4061,16 @@
                     "value": null
                   },
                   {
+                    "color": "orange",
+                    "value": 335544320
+                  },
+                  {
                     "color": "red",
-                    "value": 209715200
+                    "value": 419430400
                   }
                 ]
               },
-              "max": 268435456
+              "max": 536870912
             },
             "overrides": []
           },
@@ -4433,6 +4437,186 @@
             "y": 98,
             "w": 24,
             "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 109,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prom"
+          },
+          "title": "[워커 확장] 워커 CPU (요청 대비 %) · 워커 수",
+          "description": "HPA는 워커 평균 CPU가 요청량(50m)의 70%를 넘으면 워커를 늘립니다(최대 4개). 줄일 때는 5분 기다립니다. 굵은 선 = HPA 판단값(평균), 점선 = 확장 기준 70%, 오른쪽 축 = 워커 수.",
+          "gridPos": {
+            "x": 0,
+            "y": 106,
+            "w": 24,
+            "h": 9
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "legendFormat": "{{pod}}",
+              "expr": "100 * sum by (pod) (rate(container_cpu_usage_seconds_total{site=\"central\", pod=~\"central-worker-.*\", container!=\"\", container!=\"POD\"}[1m])) / sum by (pod) (kube_pod_container_resource_requests{site=\"central\", pod=~\"central-worker-.*\", resource=\"cpu\"})"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "legendFormat": "HPA 판단값 (평균)",
+              "expr": "max(kube_horizontalpodautoscaler_status_target_metric{horizontalpodautoscaler=\"central-worker\", metric_name=\"cpu\", metric_target_type=\"utilization\"})"
+            },
+            {
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "legendFormat": "확장 기준",
+              "expr": "max(kube_horizontalpodautoscaler_spec_target_metric{horizontalpodautoscaler=\"central-worker\", metric_name=\"cpu\"})"
+            },
+            {
+              "refId": "D",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prom"
+              },
+              "legendFormat": "워커 수",
+              "expr": "max(kube_horizontalpodautoscaler_status_current_replicas{horizontalpodautoscaler=\"central-worker\"})"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "min": 0,
+              "custom": {
+                "lineWidth": 1,
+                "fillOpacity": 0,
+                "showPoints": "never"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "HPA 판단값 (평균)"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 3
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "orange"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "확장 기준"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 2
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "red"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "워커 수"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "none"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "min",
+                    "value": 0
+                  },
+                  {
+                    "id": "max",
+                    "value": 5
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "custom.axisLabel",
+                    "value": "워커 수"
+                  },
+                  {
+                    "id": "custom.drawStyle",
+                    "value": "line"
+                  },
+                  {
+                    "id": "custom.lineInterpolation",
+                    "value": "stepAfter"
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 2
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "blue"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
           }
         }
       ]

@@ -20,6 +20,7 @@ groups:
       # ② 고온: 이미 -25℃ 초과
       - alert: FreezerHighTemp
         expr: coldguard_freezer_alarm == 2   # −25℃ 초과 즉시 (11/27: for 30s 제거)
+        keep_firing_for: 30s   # 11/28: −25.0℃ 경계에서 해결↔재발생 깜빡임 방지 (해결 알림은 30초 늦게)
         labels: {severity: critical}
         annotations:
           # 고객 알림 상세: 현장 화면 카드와 같은 항목 (State·문·냉각) — 문·냉각 지표는 collector 추가 요청 중
