@@ -1,5 +1,5 @@
 {{/* 고객용 알림 양식 — 규칙의 annotations(title·summary·action)를 사용. 시각은 한국 시간. */}}
-{{ define "cg.time" }}{{ . | tz "Asia/Seoul" | date "01/02 15:04" }}{{ end }}
+{{ define "cg.time" }}{{ . | tz "Asia/Seoul" | date "01/02 15:04:05" }}{{ end }}
 {{ define "cg.name" }}{{ or .CommonAnnotations.title .CommonLabels.alertname }}{{ end }}
 {{ define "cg.icon" }}{{ if eq .Status "resolved" }}✅{{ else if eq .CommonLabels.severity "critical" }}🔴{{ else }}🟠{{ end }}{{ end }}
 {{ define "cg.level" }}{{ if eq .Status "resolved" }}해결{{ else if eq .CommonLabels.severity "critical" }}긴급{{ else }}주의{{ end }}{{ end }}
